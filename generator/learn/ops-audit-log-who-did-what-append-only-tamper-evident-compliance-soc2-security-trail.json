@@ -1,0 +1,263 @@
+{
+ "family": "ops",
+ "reviewed": "Nov 2026",
+ "what": "An audit log is a trusted record of who did what, when, where and to which thing: logins, permission changes, exports, admin actions. Unlike debug logs, it is kept apart, never edited, and checked for tampering, so you can answer \"who changed this?\" months later.",
+ "like": "Like a bank's signed visitor book at the vault door: every entry has a name, time and reason, pages are numbered, and nobody can quietly tear one out.",
+ "why": [
+  "Security teams and customers need to see who changed what",
+  "Compliance reviews ask for it",
+  "It is the first place you look after an incident"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "act",
+    "t": "Action|admin, login, export",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "users"
+   },
+   {
+    "id": "svc",
+    "t": "Service|emits audit event",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "service"
+   },
+   {
+    "id": "q",
+    "t": "Queue|durable",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "msg",
+    "i": "queue"
+   },
+   {
+    "id": "st",
+    "t": "Audit store|write once",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "auditlog"
+   },
+   {
+    "id": "dg",
+    "t": "Hash chain|digest per hour",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "hash"
+   },
+   {
+    "id": "srch",
+    "t": "Search + export|for admins",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "search"
+   },
+   {
+    "id": "al",
+    "t": "Alerts|risky actions",
+    "x": 280,
+    "y": 340,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "bell"
+   }
+  ],
+  "edges": [
+   [
+    "act",
+    "svc",
+    "does something"
+   ],
+   [
+    "svc",
+    "q",
+    "who, what, when, where"
+   ],
+   [
+    "q",
+    "st",
+    "append"
+   ],
+   [
+    "st",
+    "dg",
+    "sign"
+   ],
+   [
+    "st",
+    "srch",
+    "read only"
+   ],
+   [
+    "st",
+    "al",
+    "rules"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Pick the events",
+    "d": "Log logins, failed access, permission and admin changes, data exports and key use, not every click.",
+    "hl": [
+     "act"
+    ]
+   },
+   {
+    "t": "Write the record",
+    "d": "Each event says when, where (app, host, service), who (user or machine and source address) and what (type, severity, target).",
+    "hl": [
+     "svc"
+    ]
+   },
+   {
+    "t": "Never lose it",
+    "d": "Send through a durable queue to a separate store the app can append to but never edit.",
+    "hl": [
+     "q",
+     "st"
+    ]
+   },
+   {
+    "t": "Make tampering visible",
+    "d": "Hash each file and sign a chain of digests, so a changed or missing entry breaks the chain.",
+    "hl": [
+     "dg"
+    ]
+   },
+   {
+    "t": "Use it",
+    "d": "Admins search and export it; rules alert on risky actions like mass exports.",
+    "hl": [
+     "srch",
+     "al"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "when, where, who, what",
+   "l": "the four things every logged event must record",
+   "s": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+  },
+  {
+   "v": "SHA-256",
+   "l": "hash for each log file, with digests signed and chained to the previous digest (CloudTrail)",
+   "s": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-custom-validation.html"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Own store or the cloud's",
+   "d": "Cloud audit trails cover the platform; your product still needs its own audit log for actions inside it."
+  },
+  {
+   "t": "How long to keep it",
+   "d": "Set retention from your compliance needs; older entries can move to cheaper, read-only storage."
+  },
+  {
+   "t": "Who can read it",
+   "d": "Customers often get their own tenant's log; only a few people can read everything, and those reads are logged too."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "ops-logging-logs-elk-loki-splunk",
+   "why": "Debug logs: high volume, short-lived, editable pipelines"
+  },
+  {
+   "slug": "ops-secrets-kms-vault-kms-secrets-encryption-keys",
+   "why": "Signs digests and protects keys"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Secrets in the log",
+   "d": "Tokens, passwords or card numbers are written into events.",
+   "see": "The audit log becomes a leak",
+   "fix": "Mask or drop them before writing"
+  },
+  {
+   "t": "Same store as app data",
+   "d": "An admin with database access can edit history.",
+   "see": "No trustworthy answer after an incident",
+   "fix": "Separate account, write-once storage, digests"
+  },
+  {
+   "t": "Lost on failure",
+   "d": "Events are fire-and-forget.",
+   "see": "Gaps exactly when things go wrong",
+   "fix": "Durable queue with retries"
+  }
+ ],
+ "say": [
+  "Every sensitive action emits an audit event with who, what, when and where, through a durable queue to a separate write-once store.",
+  "Files are hashed and digests are chained and signed, so any edit or gap is detectable.",
+  "Tokens and personal data are masked before writing, and reads of the audit log are logged too."
+ ],
+ "followups": [
+  {
+   "q": "How is this different from app logs?",
+   "a": "Fewer events, kept much longer, never edited, and searchable by tenant and actor."
+  },
+  {
+   "q": "How do you prove nothing was deleted?",
+   "a": "A signed chain of digests: each one includes the previous digest's signature."
+  }
+ ],
+ "today": "B2B buyers now expect an in-product audit log and export as part of enterprise plans.",
+ "check": [
+  {
+   "q": "What should an audit event never contain?",
+   "a": "Passwords and access tokens",
+   "d": [
+    "The user id",
+    "The time",
+    "The action"
+   ],
+   "why": "They must be removed or masked."
+  },
+  {
+   "q": "What makes tampering visible?",
+   "a": "Hashed files with a signed digest chain",
+   "d": [
+    "Bigger disks",
+    "More replicas",
+    "Shorter retention"
+   ],
+   "why": "Changing or removing a file breaks the chain."
+  }
+ ],
+ "sources": [
+  {
+   "t": "OWASP - Logging Cheat Sheet",
+   "u": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+  },
+  {
+   "t": "AWS CloudTrail - Log file integrity validation",
+   "u": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-custom-validation.html"
+  }
+ ]
+}

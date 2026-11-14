@@ -4,6 +4,12 @@ All notable changes to the kit. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-11-14
+Observability and security, plus four new starter packs. The library now has 4,458 items.
+- 4 new ops blocks, each with its own icon, a sourced lesson and real tools: OTel Collector (receivers, processors and exporters, agent-to-gateway with tail sampling), SLO / Error Budget (multiwindow burn-rate alerts from the Google SRE workbook), Audit Log (who, what, when and where, with a signed digest chain) and Policy Engine (OPA or Cedar, default deny, decision logs).
+- 4 new starter packs: Observability, Security and auth, Search, and Video and media. Packs with a design that has a practice question get a Practise pill.
+- Block previews for Cache, Redis, Memcached, Read Replica, Shard, Message Queue, SQS, RabbitMQ, CDN, Load Balancer, Object Storage, Multi-region, Uptime and the new SLO block now have "Size it with your numbers": one tap opens the estimator right on that idea in "How the numbers connect" (`estimate/#go=links&n=<node>`).
+
 ## [1.10.0] - 2026-11-07
 Agent infrastructure: run agents at scale, safely. The library now has 4,454 items.
 - New full design: Agent Runtime Platform (control plane, fair run queue, workers with leases, a checkpoint per step, a microVM per run, LLM gateway, spend caps, MCP gateway and replayable traces), with a practice question: 6 deep dives, 2026 upgrades, a "Runs that last" round and two scenarios (background coding agents, support agents at scale).

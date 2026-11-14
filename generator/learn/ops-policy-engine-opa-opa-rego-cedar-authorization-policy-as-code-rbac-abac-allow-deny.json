@@ -1,0 +1,258 @@
+{
+ "family": "ops",
+ "reviewed": "Nov 2026",
+ "what": "A policy engine answers \"may this user do this action on this thing?\" for your services. The service sends the facts as JSON, the engine checks them against rules written as code, and returns the decision. Rules live in one place, are tested and reviewed like code, and every decision can be logged.",
+ "like": "Like a club's door staff with one shared rule book: the bar, the cloakroom and the VIP room all ask them, and changing a rule means updating one book, not retraining every bartender.",
+ "why": [
+  "One place for access rules instead of if-statements in every service",
+  "Rules are versioned, tested and reviewed like code",
+  "Every decision can be logged for audits"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "u",
+    "t": "Request|user + action",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "users"
+   },
+   {
+    "id": "svc",
+    "t": "Service|enforces",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "service"
+   },
+   {
+    "id": "pe",
+    "t": "Policy engine|OPA or Cedar",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "opa"
+   },
+   {
+    "id": "pol",
+    "t": "Policies|Rego / Cedar in git",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "policy"
+   },
+   {
+    "id": "dat",
+    "t": "Data|roles, owners",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "table"
+   },
+   {
+    "id": "log",
+    "t": "Decision log|masked",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "auditlog"
+   }
+  ],
+  "edges": [
+   [
+    "u",
+    "svc",
+    "call"
+   ],
+   [
+    "svc",
+    "pe",
+    "input JSON"
+   ],
+   [
+    "pe",
+    "svc",
+    "allow / deny"
+   ],
+   [
+    "pol",
+    "pe",
+    "bundle"
+   ],
+   [
+    "dat",
+    "pe",
+    "facts"
+   ],
+   [
+    "pe",
+    "log",
+    "every decision"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Ask, don't decide",
+    "d": "The service builds an input: who, which action, which resource, plus context like time or IP, and asks the engine.",
+    "hl": [
+     "u",
+     "svc"
+    ]
+   },
+   {
+    "t": "Rules as code",
+    "d": "Policies are written in Rego (OPA) or Cedar, kept in git and shipped to the engine as bundles.",
+    "hl": [
+     "pol",
+     "pe"
+    ]
+   },
+   {
+    "t": "Facts the rules need",
+    "d": "Roles, team membership or document owners come in as data next to the policies.",
+    "hl": [
+     "dat"
+    ]
+   },
+   {
+    "t": "Decide",
+    "d": "The engine returns the decision. In Cedar nothing is allowed unless a permit matches, and any matching forbid wins.",
+    "hl": [
+     "pe",
+     "svc"
+    ]
+   },
+   {
+    "t": "Log it",
+    "d": "Each decision is logged with its input and result, with sensitive fields masked.",
+    "hl": [
+     "log"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "8181",
+   "l": "default port of the OPA server's HTTP API (opa run --server)",
+   "s": "https://www.openpolicyagent.org/docs"
+  },
+  {
+   "v": "principal, action, resource, context",
+   "l": "the four parts of every Cedar authorization request",
+   "s": "https://docs.cedarpolicy.com/auth/authorization.html"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Sidecar, server or library",
+   "d": "A local engine next to each service keeps decisions fast; OPA can also run as a shared server or be embedded as a Go library."
+  },
+  {
+   "t": "OPA or Cedar",
+   "d": "OPA (Rego) is general and also used for Kubernetes and infra rules; Cedar is built for app authorization with default deny and forbid-wins rules that can be analysed."
+  },
+  {
+   "t": "Roles or attributes",
+   "d": "Start with roles (RBAC); add attributes (ABAC) like owner, team or region when roles multiply."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "llmops-permissions-policy-access-control-rbac-tool-permissions-ai-observability",
+   "why": "The same idea for AI tool permissions"
+  },
+  {
+   "slug": "ops-identity-provider-idp-sso-okta-auth0-cognito",
+   "why": "Who the user is; the policy engine decides what they may do"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Engine unreachable",
+   "d": "The service can't reach the policy engine.",
+   "see": "Errors or, worse, everything allowed",
+   "fix": "Run it locally next to the service and fail closed"
+  },
+  {
+   "t": "Stale data",
+   "d": "Roles changed but the engine still has the old data.",
+   "see": "Removed users keep access",
+   "fix": "Push data updates and keep bundle versions in decision logs"
+  },
+  {
+   "t": "Rules nobody tests",
+   "d": "A policy change ships without tests.",
+   "see": "A whole team locked out",
+   "fix": "Policy unit tests in CI, like any other code"
+  }
+ ],
+ "say": [
+  "Services enforce, a policy engine decides: each call sends principal, action, resource and context as JSON and gets allow or deny back.",
+  "Policies live in git as Rego or Cedar, are tested in CI and shipped as bundles to an engine next to each service.",
+  "Every decision is logged with sensitive fields masked, which feeds the audit log."
+ ],
+ "followups": [
+  {
+   "q": "What if the engine is down?",
+   "a": "It runs next to the service so that is rare, and the service fails closed for sensitive actions."
+  },
+  {
+   "q": "How do you handle \"only the owner can edit\"?",
+   "a": "Pass the resource's owner as data or input and write an attribute rule comparing it with the principal."
+  }
+ ],
+ "today": "Policy as code is common for both app authorization (Cedar, OPA) and infrastructure guardrails (OPA in Kubernetes admission).",
+ "check": [
+  {
+   "q": "In Cedar, no policy matches the request. What happens?",
+   "a": "Deny",
+   "d": [
+    "Allow",
+    "Ask the user",
+    "Retry"
+   ],
+   "why": "Default deny: only a matching permit allows."
+  },
+  {
+   "q": "Who enforces the decision?",
+   "a": "The service that asked",
+   "d": [
+    "The policy engine",
+    "The database",
+    "The browser"
+   ],
+   "why": "The engine decides; the service enforces."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Open Policy Agent - Overview",
+   "u": "https://www.openpolicyagent.org/docs"
+  },
+  {
+   "t": "Open Policy Agent - Decision logs",
+   "u": "https://www.openpolicyagent.org/docs/management-decision-logs"
+  },
+  {
+   "t": "Cedar - Authorization",
+   "u": "https://docs.cedarpolicy.com/auth/authorization.html"
+  }
+ ]
+}

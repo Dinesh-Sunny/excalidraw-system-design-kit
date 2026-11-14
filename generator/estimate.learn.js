@@ -198,3 +198,6 @@ addEventListener("scroll", () => { if (Date.now() - lock < 1200) return; const o
 const _draw = draw;
 draw = function (p) { _draw(p); addWhy(); if ($("#cx")) { drawCx(); drawWif(); drawSay(); } };
 draw();
+/* #n=<node> (from a block preview) opens that node in "How the numbers connect" */
+const nodeFromHash = () => { const n = new URLSearchParams(location.hash.replace(/^#/, "")).get("n"); if (n && NODES[n]) { goNode(n); ev("estimate/from-block/" + n); } };
+nodeFromHash(); addEventListener("hashchange", nodeFromHash);

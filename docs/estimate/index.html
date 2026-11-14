@@ -983,7 +983,7 @@ a.card .open { cursor: pointer }
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div></main>
-<footer class="gut"><div class="wrap"><span><a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">v1.10.0</a> · MIT · free, no sign-up</span><span class="help">Happy to help: <a data-mail="Estimator" href="#contact">Email</a> · <a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/discussions/new?category=q-a" target="_blank" rel="noopener">Ask a question</a> · <a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/discussions/new?category=ideas" target="_blank" rel="noopener">Share an idea</a></span><span class="fnav"><a href="../">Blocks</a> · <a href="../practice/">Practice</a> · <a href="../explore/">Explore</a> · <a href="../estimate/">Estimator</a> · <a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/blob/main/docs/interview-playbook.md" target="_blank" rel="noopener">45-min playbook</a> · <a href="../sponsor/">Sponsor</a></span></div></footer>
+<footer class="gut"><div class="wrap"><span><a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/blob/main/CHANGELOG.md" target="_blank" rel="noopener">v1.11.0</a> · MIT · free, no sign-up</span><span class="help">Happy to help: <a data-mail="Estimator" href="#contact">Email</a> · <a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/discussions/new?category=q-a" target="_blank" rel="noopener">Ask a question</a> · <a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/discussions/new?category=ideas" target="_blank" rel="noopener">Share an idea</a></span><span class="fnav"><a href="../">Blocks</a> · <a href="../practice/">Practice</a> · <a href="../explore/">Explore</a> · <a href="../estimate/">Estimator</a> · <a href="https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/blob/main/docs/interview-playbook.md" target="_blank" rel="noopener">45-min playbook</a> · <a href="../sponsor/">Sponsor</a></span></div></footer>
 <script>
 const SP = {"github":"Dinesh-Sunny","kofi":"dineshsunny","people":[{"id":"coffee","name":"Coffee","price":"$5","per":"once","gets":"A big thank-you","gh_tier":674466},{"id":"backer","name":"Backer","price":"$5","per":"month","gets":"Your name in BACKERS.md","gh_tier":674468,"card":"https://buy.stripe.com/3cI7sK1F0g9yf5EfJrgjC05"},{"id":"supporter","name":"Supporter","price":"$15","per":"month","gets":"Your name in the README and early access to new packs","gh_tier":674469,"card":"https://buy.stripe.com/aFabJ097saPecXw0OxgjC04"}],"companies":[{"id":"featured","name":"Featured","price":"$600","per":"month","only":"1 slot","gets":["Logo next to the search on the homepage","Top of the README","Thanks in every release note and on LinkedIn"],"gh_tier":674473,"card":"https://buy.stripe.com/14A28qgzU3mMf5E68RgjC00"},{"id":"gold","name":"Gold","price":"$300","per":"month","gets":["Large logo on the homepage","Large logo in the README"],"gh_tier":674472,"card":"https://buy.stripe.com/4gMdR8erM6yYf5E0OxgjC01"},{"id":"silver","name":"Silver","price":"$150","per":"month","gets":["Logo in the homepage sponsor row","Logo in the README"],"gh_tier":674471,"card":"https://buy.stripe.com/4gMdR8erM2iI8HggNvgjC02"},{"id":"bronze","name":"Bronze","price":"$50","per":"month","gets":["Small logo in the README and BACKERS.md"],"gh_tier":674470,"card":"https://buy.stripe.com/bJe7sK83o1eE2iS9l3gjC03"}],"sponsors":[],"goatcounter":"sdkit","portal":"https://billing.stripe.com/p/login/14A28qgzU3mMf5E68RgjC00","terms":"sponsor/terms/","contact":{"user":"dineshiitb.ae18","domain":"gmail.com","discussions":"https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/discussions","issues":"https://github.com/Dinesh-Sunny/excalidraw-system-design-kit/issues/new/choose"}};
 const $ = s => document.querySelector(s);
@@ -1087,7 +1087,7 @@ function toHash() {
 }
 function fromHash(h) {
   const o = new URLSearchParams(h.replace(/^#/, "")); if (![...o.keys()].length) return false;
-  const go = o.get("go"); if (go) { setTimeout(() => goTo(go), 80); if ([...o.keys()].length === 1) return "go"; }
+  const go = o.get("go"); if (go) { setTimeout(() => goTo(go), 80); if ([...o.keys()].every(k => k === "go" || k === "n")) return "go"; }
   const q = o.get("q"); Q = PQ[q] ? q : "";
   S = { ...DEF, ...(Q ? PQ[Q].v : {}) }; H = [...(Q ? (PQ[Q].hops || DEFHOPS) : DEFHOPS)];
   for (const k in F) if (o.has(k)) { const v = F[k].seg ? parseFloat(o.get(k)) : parse(o.get(k), F[k].k === "ms" || F[k].k === "p" ? F[k].k : F[k].k === "b" ? "b" : "n"); if (v != null && isFinite(v) && v >= 0) S[k] = v; }
@@ -1514,6 +1514,9 @@ addEventListener("scroll", () => { if (Date.now() - lock < 1200) return; const o
 const _draw = draw;
 draw = function (p) { _draw(p); addWhy(); if ($("#cx")) { drawCx(); drawWif(); drawSay(); } };
 draw();
+/* #n=<node> (from a block preview) opens that node in "How the numbers connect" */
+const nodeFromHash = () => { const n = new URLSearchParams(location.hash.replace(/^#/, "")).get("n"); if (n && NODES[n]) { goNode(n); ev("estimate/from-block/" + n); } };
+nodeFromHash(); addEventListener("hashchange", nodeFromHash);
 
 /* contact links: address assembled at runtime to keep scrapers off it */
 (() => { const c = SP.contact || {}; if (!c.user) return; document.querySelectorAll("a[data-mail]").forEach(a => { a.href = `mailto:${c.user}@${c.domain}?subject=${encodeURIComponent("System Design Kit - " + a.dataset.mail)}`; }); })();

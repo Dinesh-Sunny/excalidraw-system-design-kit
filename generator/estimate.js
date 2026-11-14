@@ -96,7 +96,7 @@ function toHash() {
 }
 function fromHash(h) {
   const o = new URLSearchParams(h.replace(/^#/, "")); if (![...o.keys()].length) return false;
-  const go = o.get("go"); if (go) { setTimeout(() => goTo(go), 80); if ([...o.keys()].length === 1) return "go"; }
+  const go = o.get("go"); if (go) { setTimeout(() => goTo(go), 80); if ([...o.keys()].every(k => k === "go" || k === "n")) return "go"; }
   const q = o.get("q"); Q = PQ[q] ? q : "";
   S = { ...DEF, ...(Q ? PQ[Q].v : {}) }; H = [...(Q ? (PQ[Q].hops || DEFHOPS) : DEFHOPS)];
   for (const k in F) if (o.has(k)) { const v = F[k].seg ? parseFloat(o.get(k)) : parse(o.get(k), F[k].k === "ms" || F[k].k === "p" ? F[k].k : F[k].k === "b" ? "b" : "n"); if (v != null && isFinite(v) && v >= 0) S[k] = v; }

@@ -433,6 +433,21 @@ Object.assign(ICONS, {
     E(x + 31, y + 6, 6, 6, c, "#51cf66", 1)],
 });
 
+// 14 Nov: observability + security blocks (OTel Collector, SLO / Error Budget, Audit Log, Policy Engine).
+Object.assign(ICONS, {
+  otelcol: (x, y, c) => [R(x + 1, y + 4, 8, 7, c, "#d0ebff", 1.1, false), R(x + 1, y + 16, 8, 7, c, "#d3f9d8", 1.1, false), R(x + 1, y + 28, 8, 7, c, "#fff3bf", 1.1, false),
+    P(x, y, [[9, 8], [14, 16]], c, 1), P(x, y, [[9, 20], [14, 20]], c, 1), P(x, y, [[9, 32], [14, 24]], c, 1),
+    R(x + 14, y + 10, 14, 20, c, WHITE, 1.4, true), P(x, y, [[18, 14], [18, 26]], c, 1), P(x, y, [[21, 14], [21, 26]], c, 1), P(x, y, [[24, 14], [24, 26]], c, 1),
+    P(x, y, [[28, 16], [34, 9]], c, 1.2, { endArrowhead: "arrow" }), P(x, y, [[28, 24], [34, 31]], c, 1.2, { endArrowhead: "arrow" }), E(x + 34, y + 3, 5, 5, c, "#bac8ff", 1), E(x + 34, y + 31, 5, 5, c, "#bac8ff", 1)],
+  slogauge: (x, y, c) => [P(x, y, [[3, 26], [5, 17], [11, 10], [20, 7], [29, 10], [35, 17], [37, 26]], c, 2, { roundness: { type: 2 } }), P(x, y, [[29, 10], [35, 17], [37, 26]], c, 3.2, { strokeColor: "#e03131", roundness: { type: 2 } }),
+    P(x, y, [[20, 26], [12, 14]], c, 1.6), E(x + 18, y + 24, 4, 4, c, c, 1), R(x + 3, y + 31, 34, 6, c, WHITE, 1.2, false), R(x + 3, y + 31, 22, 6, c, "#b2f2bb", 0.8, false)],
+  auditlog: (x, y, c) => [R(x + 1, y + 2, 26, 34, c, WHITE, 1.4, false), ...[8, 14, 20, 26].map(v => P(x, y, [[4, v], [6, v]], c, 1.2)), ...[8, 14, 20, 26].map((v, i) => P(x, y, [[9, v], [i % 2 ? 20 : 23, v]], c, 1)),
+    P(x, y, [[4, 31], [24, 31]], c, 1, { strokeStyle: "dashed" }), R(x + 25, y + 22, 14, 12, c, "#ffd8a8", 1.3, true), P(x, y, [[28, 22], [28, 18], [32, 15], [36, 18], [36, 22]], c, 1.3, { roundness: { type: 2 } })],
+  opa: (x, y, c) => [P(x, y, [[1, 20], [9, 20]], c, 1.2, { endArrowhead: "arrow" }), PC(x, y, [[19, 6], [30, 20], [19, 34], [8, 20]], c, "#e5dbff", 1.4), T2(x + 15, y + 13, "?", c, 12, 2),
+    P(x, y, [[30, 20], [33, 12]], c, 1.1), P(x, y, [[30, 20], [33, 28]], c, 1.1), E(x + 32, y + 5, 7, 7, c, "#b2f2bb", 1.1), E(x + 32, y + 27, 7, 7, c, "#ffc9c9", 1.1),
+    P(x, y, [[34, 8.5], [35.3, 10], [37.5, 7]], c, 1), P(x, y, [[34, 29], [37, 32]], c, 1), P(x, y, [[37, 29], [34, 32]], c, 1)],
+});
+
 // 29 Oct: production agent blocks (context compaction, agent filesystem, context hub, run config, channels, auth handler, credential broker, agent eval harness).
 Object.assign(ICONS, {
   compact: (x, y, c) => [R(x + 1, y + 2, 16, 36, c, WHITE, 1.3, false), ...[7, 12, 17, 22, 27, 32].map(v => P(x, y, [[4, v], [14, v]], c, 1)), P(x, y, [[19, 20], [25, 20]], c, 1.6, { endArrowhead: "arrow" }),

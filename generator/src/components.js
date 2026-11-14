@@ -216,6 +216,10 @@ export const SECTIONS = [
     ["Analytics", "bars", "events clickstream product analytics"],
     ["Error Tracking", "bugtrack", "sentry exceptions crash reports stack traces"],
     ["Uptime / Status", "uptime", "status page health checks incidents synthetic monitoring"],
+    ["OTel Collector", "otelcol", "opentelemetry collector otlp receivers processors exporters telemetry pipeline tail sampling"],
+    ["SLO / Error Budget", "slogauge", "sli slo burn rate alerts reliability sre error budget"],
+    ["Audit Log", "auditlog", "who did what append only tamper evident compliance soc2 security trail"],
+    ["Policy Engine (OPA)", "opa", "opa rego cedar authorization policy as code rbac abac allow deny"],
   ]},
   { cat: "ext", no: "13", label: "External systems", theme: "ext", items: [
     ["Third-party API", "cloud", "external partner saas"],

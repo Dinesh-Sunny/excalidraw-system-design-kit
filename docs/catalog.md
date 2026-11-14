@@ -16,7 +16,7 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 | 09 | [`sd:agent/`](#09-agent) | Agents & orchestration | 41 |
 | 10 | [`sd:rag/`](#10-rag) | Knowledge & retrieval (RAG) | 12 |
 | 11 | [`sd:llmops/`](#11-llmops) | Safety, evals & LLMOps | 12 |
-| 12 | [`sd:ops/`](#12-ops) | Observability, security & ops | 10 |
+| 12 | [`sd:ops/`](#12-ops) | Observability, security & ops | 14 |
 | 13 | [`sd:ext/`](#13-ext) | External systems | 6 |
 | 14 | [`sd:zone/`](#14-zone) | Boundaries & zones | 9 |
 | 15 | [`sd:link/`](#15-link) | Arrows & connectors | 16 |
@@ -336,6 +336,10 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 - **Analytics** - events clickstream product analytics
 - **Error Tracking** - sentry exceptions crash reports stack traces
 - **Uptime / Status** - status page health checks incidents synthetic monitoring
+- **OTel Collector** - opentelemetry collector otlp receivers processors exporters telemetry pipeline tail sampling
+- **SLO / Error Budget** - sli slo burn rate alerts reliability sre error budget
+- **Audit Log** - who did what append only tamper evident compliance soc2 security trail
+- **Policy Engine (OPA)** - opa rego cedar authorization policy as code rbac abac allow deny
 
 <a id="13-ext"></a>
 ## 13 `sd:ext/` External systems

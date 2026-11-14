@@ -1,0 +1,274 @@
+{
+ "family": "ops",
+ "reviewed": "Nov 2026",
+ "what": "The OpenTelemetry Collector is one small program that receives traces, metrics and logs from your apps, cleans and samples them, and sends them on to whichever backends you use. Apps speak one standard (OTLP) and never need to know where the data ends up.",
+ "like": "Like a post room in an office: everyone drops letters in one tray, the post room sorts them, removes what shouldn't leave the building, and sends each one to the right address.",
+ "why": [
+  "Apps send one format and you can change backends without touching code",
+  "One place to drop noise, mask secrets and sample",
+  "Retries and backend credentials live in one spot, not in every service"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "app",
+    "t": "Services|OTel SDK",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "service"
+   },
+   {
+    "id": "ag",
+    "t": "Collector agent|on each host",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "otelcol"
+   },
+   {
+    "id": "lbx",
+    "t": "Load balancing|by trace id",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "edge",
+    "i": "lb"
+   },
+   {
+    "id": "gw",
+    "t": "Collector gateway|filter + sample",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "otelcol"
+   },
+   {
+    "id": "tr",
+    "t": "Tracing backend",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "trace"
+   },
+   {
+    "id": "mx",
+    "t": "Metrics backend",
+    "x": 280,
+    "y": 340,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "chart"
+   },
+   {
+    "id": "lg",
+    "t": "Logs backend",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "doc"
+   }
+  ],
+  "edges": [
+   [
+    "app",
+    "ag",
+    "OTLP"
+   ],
+   [
+    "ag",
+    "lbx",
+    "forward"
+   ],
+   [
+    "lbx",
+    "gw",
+    "same trace, same gateway"
+   ],
+   [
+    "gw",
+    "tr",
+    "spans"
+   ],
+   [
+    "gw",
+    "mx",
+    "metrics"
+   ],
+   [
+    "gw",
+    "lg",
+    "logs"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Apps send OTLP",
+    "d": "Each service uses the OpenTelemetry SDK and sends traces, metrics and logs over OTLP to a collector next to it.",
+    "hl": [
+     "app",
+     "ag"
+    ]
+   },
+   {
+    "t": "Receivers, processors, exporters",
+    "d": "Inside a collector, receivers take data in, processors run in order (filter, mask, sample), and every exporter gets a copy at the end.",
+    "hl": [
+     "ag"
+    ]
+   },
+   {
+    "t": "Keep a trace together",
+    "d": "The agent routes spans by trace id, so every span of one trace reaches the same gateway.",
+    "hl": [
+     "lbx",
+     "gw"
+    ]
+   },
+   {
+    "t": "Decide at the gateway",
+    "d": "The gateway sees whole traces, so it can keep the slow and failed ones and sample the rest (tail sampling).",
+    "hl": [
+     "gw"
+    ]
+   },
+   {
+    "t": "Fan out",
+    "d": "Each pipeline (traces, metrics, logs) sends to its own backend. Changing a backend is a config change.",
+    "hl": [
+     "tr",
+     "mx",
+     "lg"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "4317",
+   "l": "OTLP over gRPC port used in the Collector config examples",
+   "s": "https://opentelemetry.io/docs/collector/architecture/"
+  },
+  {
+   "v": "3",
+   "l": "pipeline types: traces, metrics and logs",
+   "s": "https://opentelemetry.io/docs/collector/architecture/"
+  },
+  {
+   "v": "v0.177.0 (May 2027)",
+   "l": "planned removal of the batch processor; batching moves into exporters (default from v0.171.0)",
+   "s": "https://opentelemetry.io/blog/2026/collector-batching-migration/"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Agent, gateway or both",
+   "d": "Agent per host is cheap and close to apps; a gateway adds central sampling, filtering and one egress point. Bigger systems use both."
+  },
+  {
+   "t": "Head or tail sampling",
+   "d": "Head sampling decides at the start and is cheap; tail sampling waits for the whole trace so it can keep errors and slow requests, but needs all spans of a trace in one place."
+  },
+  {
+   "t": "Where batching lives",
+   "d": "Batch in the exporter's sending queue rather than a separate batch processor, as the Collector now recommends."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "ops-tracing-distributed-tracing-opentelemetry-jaeger",
+   "why": "The backend where traces land"
+  },
+  {
+   "slug": "ops-monitoring-metrics-prometheus-grafana-dashboards",
+   "why": "The backend where metrics land"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Split traces",
+   "d": "Spans of one trace go to different gateways.",
+   "see": "Tail sampling keeps half a trace",
+   "fix": "Load balancing exporter routing by trace id"
+  },
+  {
+   "t": "Secrets in telemetry",
+   "d": "Tokens or emails end up in span attributes.",
+   "see": "Sensitive data in the tracing tool",
+   "fix": "A processor that drops or masks those attributes before export"
+  },
+  {
+   "t": "Backend down",
+   "d": "The exporter cannot reach the backend.",
+   "see": "Gaps in dashboards",
+   "fix": "Sending queue with retries, and size the queue for a short outage"
+  }
+ ],
+ "say": [
+  "Services send OTLP to a collector agent on each host, so app code never knows the backend.",
+  "Agents route by trace id to a gateway tier that filters, masks and tail-samples, then fans out to traces, metrics and logs backends.",
+  "Changing vendors or sampling is a collector config change, not a redeploy of every service."
+ ],
+ "followups": [
+  {
+   "q": "Why not send straight from the app to the vendor?",
+   "a": "You can for small setups, but a collector gives one place for retries, credentials, masking and sampling."
+  },
+  {
+   "q": "How do you keep error traces when you sample 1%?",
+   "a": "Tail sampling at a gateway that sees whole traces, with a policy that keeps errors and slow requests."
+  }
+ ],
+ "today": "The Collector is moving batching into exporters; the batch processor is deprecated with removal planned for May 2027.",
+ "check": [
+  {
+   "q": "Why route spans by trace id before the gateway?",
+   "a": "So one gateway sees the whole trace",
+   "d": [
+    "To make spans smaller",
+    "To skip the backend",
+    "To encrypt them"
+   ],
+   "why": "Tail sampling needs every span of a trace in one place."
+  },
+  {
+   "q": "In one pipeline, what does each exporter get?",
+   "a": "A copy of the processed data",
+   "d": [
+    "Only errors",
+    "A random half",
+    "Nothing until restart"
+   ],
+   "why": "The last processor hands a copy to every exporter."
+  }
+ ],
+ "sources": [
+  {
+   "t": "OpenTelemetry - Collector architecture",
+   "u": "https://opentelemetry.io/docs/collector/architecture/"
+  },
+  {
+   "t": "OpenTelemetry - Agent-to-gateway pattern",
+   "u": "https://opentelemetry.io/docs/collector/deploy/other/agent-to-gateway/"
+  },
+  {
+   "t": "OpenTelemetry blog - Deprecating the Collector batch processor",
+   "u": "https://opentelemetry.io/blog/2026/collector-batching-migration/"
+  }
+ ]
+}

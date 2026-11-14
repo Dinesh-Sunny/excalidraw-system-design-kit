@@ -1,0 +1,268 @@
+{
+ "family": "ops",
+ "reviewed": "Nov 2026",
+ "what": "An SLO is a reliability target for something users feel, like \"99.9% of checkouts succeed in 30 days\". The error budget is the small part you are allowed to miss (0.1%). Alerts fire on how fast that budget is being spent, so the team is woken only when users are really hurting.",
+ "like": "Like a monthly phone data plan: you know how much you can use, and you only worry when you are burning through it far faster than the month allows.",
+ "why": [
+  "Turns \"is it reliable enough?\" into one number everyone agrees on",
+  "Pages people for real user pain, not for every blip",
+  "The leftover budget tells you when to ship faster and when to slow down"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "sli",
+    "t": "SLI|good / all requests",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "chart"
+   },
+   {
+    "id": "slo",
+    "t": "SLO target|99.9% in 30 days",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "slogauge"
+   },
+   {
+    "id": "eb",
+    "t": "Error budget|0.1% to spend",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "gauge"
+   },
+   {
+    "id": "br",
+    "t": "Burn rate|1h and 5m windows",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "clock"
+   },
+   {
+    "id": "pg",
+    "t": "Page|fast burn",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "siren"
+   },
+   {
+    "id": "tk",
+    "t": "Ticket|slow burn",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "ticket"
+   },
+   {
+    "id": "pol",
+    "t": "Release policy|budget left?",
+    "x": 280,
+    "y": 340,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "policy"
+   }
+  ],
+  "edges": [
+   [
+    "sli",
+    "slo",
+    "measured against"
+   ],
+   [
+    "slo",
+    "eb",
+    "1 - target"
+   ],
+   [
+    "eb",
+    "br",
+    "spent how fast?"
+   ],
+   [
+    "br",
+    "pg",
+    "14.4x"
+   ],
+   [
+    "br",
+    "tk",
+    "1x over 3 days"
+   ],
+   [
+    "eb",
+    "pol",
+    "decide"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Pick the SLI",
+    "d": "Count good events over all events for something users feel: successful requests, or requests faster than a threshold.",
+    "hl": [
+     "sli"
+    ]
+   },
+   {
+    "t": "Set the SLO",
+    "d": "Pick a target over a window, for example 99.9% over 30 days.",
+    "hl": [
+     "slo"
+    ]
+   },
+   {
+    "t": "The budget",
+    "d": "1 - SLO is the error budget: here 0.1% of requests may fail.",
+    "hl": [
+     "eb"
+    ]
+   },
+   {
+    "t": "Alert on burn rate",
+    "d": "Burn rate is how fast the budget is being spent compared with the SLO. A long and a short window must both agree before anyone is paged.",
+    "hl": [
+     "br",
+     "pg",
+     "tk"
+    ]
+   },
+   {
+    "t": "Use what is left",
+    "d": "Budget left means room to ship; budget gone means focus on reliability first.",
+    "hl": [
+     "pol"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "14.4x for 1h + 5m",
+   "l": "page: 2% of the 30-day budget spent",
+   "s": "https://sre.google/workbook/alerting-on-slos/"
+  },
+  {
+   "v": "6x for 6h + 30m",
+   "l": "page: 5% of the budget spent",
+   "s": "https://sre.google/workbook/alerting-on-slos/"
+  },
+  {
+   "v": "1x for 3 days + 6h",
+   "l": "ticket: 10% of the budget spent",
+   "s": "https://sre.google/workbook/alerting-on-slos/"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Which SLI",
+   "d": "Availability (good / all) for most APIs; a latency SLI (share under a threshold) where speed is the product."
+  },
+  {
+   "t": "How strict",
+   "d": "Each extra nine costs a lot more. Set it from what users need, not 100%."
+  },
+  {
+   "t": "How to alert",
+   "d": "Multiwindow, multi-burn-rate alerts: fast burns page, slow burns open a ticket."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "ops-alerting-pagerduty-on-call-alerts",
+   "why": "Where the burn-rate page goes"
+  },
+  {
+   "slug": "ops-monitoring-metrics-prometheus-grafana-dashboards",
+   "why": "Where the SLI is measured"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Alert on every error",
+   "d": "Pages fire for a few failed requests.",
+   "see": "Tired on-call, ignored alerts",
+   "fix": "Alert on burn rate against the budget"
+  },
+  {
+   "t": "One short window only",
+   "d": "A 5-minute spike pages someone.",
+   "see": "Pages that clear on their own",
+   "fix": "Require a long and a short window to agree"
+  },
+  {
+   "t": "SLI users don't feel",
+   "d": "CPU or host uptime used as the SLO.",
+   "see": "Green dashboards while users fail",
+   "fix": "Measure at the edge, per request"
+  }
+ ],
+ "say": [
+  "My SLI is good requests over all requests at the load balancer; the SLO is 99.9% over 30 days, so the error budget is 0.1%.",
+  "I alert on burn rate with two windows: 14.4x over an hour pages, a slow 1x burn over three days opens a ticket.",
+  "When the budget is gone we slow releases and spend the time on reliability."
+ ],
+ "followups": [
+  {
+   "q": "Why not 100%?",
+   "a": "Users can't tell the difference past a point, every nine costs much more, and you lose all room to ship changes."
+  },
+  {
+   "q": "What is burn rate 1?",
+   "a": "Spending the budget exactly at the pace that uses it up at the end of the window."
+  }
+ ],
+ "today": "Most monitoring tools now offer SLOs with burn-rate alerts built in, following the SRE workbook's multiwindow approach.",
+ "check": [
+  {
+   "q": "A 99.9% SLO leaves what error budget?",
+   "a": "0.1% of events",
+   "d": [
+    "0.9%",
+    "9%",
+    "None"
+   ],
+   "why": "Budget = 1 - SLO."
+  },
+  {
+   "q": "Why use two windows for a burn-rate alert?",
+   "a": "So a short blip alone doesn't page",
+   "d": [
+    "To double the pages",
+    "To save storage",
+    "To skip the SLI"
+   ],
+   "why": "Both the long and the short window must show the burn."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Google SRE workbook - Alerting on SLOs",
+   "u": "https://sre.google/workbook/alerting-on-slos/"
+  },
+  {
+   "t": "Google SRE workbook - Implementing SLOs",
+   "u": "https://sre.google/workbook/implementing-slos/"
+  }
+ ]
+}

@@ -1933,6 +1933,62 @@
     "https://uptimerobot.com/"
    ]
   ],
+  "ops-otel-collector": [
+   [
+    "OpenTelemetry Collector",
+    "https://opentelemetry.io/docs/collector/"
+   ],
+   [
+    "Grafana Alloy",
+    "https://grafana.com/docs/alloy/latest/"
+   ],
+   [
+    "AWS Distro for OpenTelemetry",
+    "https://aws-otel.github.io/"
+   ]
+  ],
+  "ops-slo-error-budget": [
+   [
+    "Google Cloud SLO monitoring",
+    "https://cloud.google.com/stackdriver/docs/solutions/slo-monitoring"
+   ],
+   [
+    "Datadog SLOs",
+    "https://docs.datadoghq.com/service_management/service_level_objectives/"
+   ],
+   [
+    "Sloth",
+    "https://sloth.dev/"
+   ]
+  ],
+  "ops-audit-log": [
+   [
+    "AWS CloudTrail",
+    "https://aws.amazon.com/cloudtrail/"
+   ],
+   [
+    "Google Cloud Audit Logs",
+    "https://cloud.google.com/logging/docs/audit"
+   ],
+   [
+    "WorkOS Audit Logs",
+    "https://workos.com/audit-logs"
+   ]
+  ],
+  "ops-policy-engine-opa": [
+   [
+    "Open Policy Agent",
+    "https://www.openpolicyagent.org/"
+   ],
+   [
+    "Cedar",
+    "https://www.cedarpolicy.com/"
+   ],
+   [
+    "Amazon Verified Permissions",
+    "https://aws.amazon.com/verified-permissions/"
+   ]
+  ],
   "svc-ssr-web-app": [
    [
     "Next.js App Router",

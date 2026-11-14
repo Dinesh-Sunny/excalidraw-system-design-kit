@@ -693,6 +693,7 @@ __FOOT__
     <nav class="lnav" id="lnav" aria-label="On this block" hidden></nav>
     <div class="learn-c" id="learn"></div>
     <div class="uses" id="suses" hidden></div>
+    <div class="uses" id="sest" hidden></div>
     <code id="sn" hidden></code>
     <div class="rel" id="srel"></div>
     <div class="fb" id="sfb"><span>Helpful?</span><button class="chip" type="button" data-fb="love" aria-label="Yes, this block is useful"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16.5s-6.5-3.9-6.5-8.6A3.4 3.4 0 0 1 10 5.6a3.4 3.4 0 0 1 6.5 2.3c0 4.7-6.5 8.6-6.5 8.6z"/></svg>Yes</button><button class="chip" type="button" data-fb="Suggest a change">Suggest a change</button></div>
@@ -814,6 +815,10 @@ const PACKS = [
   { id: "realtime", title: "Realtime apps", desc: "Live chat, presence, calls and shared editing: sockets, fan-out and push.", keys: ["client/Web Browser", "client/Mobile App", "edge/Load Balancer", "svc/WebSocket Server", "svc/Chat Service", "svc/WebRTC SFU (LiveKit)", "svc/Realtime Sync (CRDT)", "msg/Pub/Sub Topic", "cache/Redis", "cache/Session Store", "svc/Notification Service", "ext/Push Provider (APNs / FCM)", "tpl/Chat System"] },
   { id: "payments", title: "Payments", desc: "Charge once, never twice: idempotency, sagas, the outbox and a clean ledger.", keys: ["client/Users", "edge/API Gateway", "svc/Payment Service", "ext/Payment Gateway (Stripe)", "svc/Idempotency Store", "svc/Distributed Lock", "pattern/Saga Orchestration", "pattern/Transactional Outbox", "data/PostgreSQL", "msg/Kafka", "msg/Dead Letter Queue", "ops/Secrets / KMS", "svc/Notification Service", "tpl/Payment System"] },
   { id: "data-pipeline", title: "Data pipeline", desc: "From app database to dashboards: change capture, streams, batch jobs and the lakehouse.", keys: ["data/Primary DB", "msg/CDC", "msg/Kafka", "msg/Stream Processor (Flink)", "msg/Batch / ETL (Spark)", "svc/Scheduler / Cron", "data/Object Storage (S3)", "data/Data Lake", "data/Lakehouse (Iceberg)", "data/Data Warehouse", "data/OLAP DB (ClickHouse)", "ai/Feature Store", "ops/Analytics"] },
+  { id: "observability", title: "Observability", desc: "See inside a running system: metrics, logs and traces through one collector, SLOs with burn-rate alerts, errors and uptime.", keys: ["ops/Monitoring", "ops/Logging", "ops/Tracing", "ops/OTel Collector", "data/Time-series DB", "ops/SLO / Error Budget", "ops/Alerting", "ops/Error Tracking", "ops/Uptime / Status", "fep/Frontend Observability", "llmops/Tracing"] },
+  { id: "security", title: "Security and auth", desc: "Keep the right people in and everyone else out: edge protection, sign-in, policy as code, secrets and an audit trail.", keys: ["edge/WAF / Firewall", "edge/Rate Limiter", "edge/API Gateway", "svc/Auth Service", "ops/Identity Provider", "ops/Policy Engine (OPA)", "ops/Secrets / KMS", "ops/Audit Log", "svc/Service Mesh", "zone/Trust Boundary", "fep/SPA Auth with BFF", "fe/Auth in the Browser"] },
+  { id: "search", title: "Search", desc: "From crawl to ranked results: indexing, keyword and hybrid retrieval, reranking, autocomplete and measuring relevance.", keys: ["tpl/Search Autocomplete", "tpl/Web Crawler", "svc/Search Service", "data/Search Index (Elasticsearch)", "msg/CDC", "rag/Keyword Index (BM25)", "rag/Hybrid Retriever", "ai/Reranker", "cache/Cache", "tpl/Search Relevance Eval Loop", "ui/Search Bar"] },
+  { id: "media", title: "Video and media", desc: "Upload, transcode, store and stream: the media pipeline, the CDN, players and live calls.", keys: ["tpl/Video Streaming", "svc/Media Service", "data/Object Storage (S3)", "msg/Message Queue", "svc/Worker", "edge/CDN", "tpl/Interview Media Pipeline", "svc/WebRTC SFU (LiveKit)", "tpl/FE Video Player", "ui/Video Player", "screen/Video Watch Page"] },
   { id: "llm-app", title: "LLM chat app", desc: "A production chat assistant: gateway, models, guardrails and cost.", keys: ["client/AI Chat App", "edge/API Gateway", "ai/AI Gateway / Model Router", "ai/LLM", "ai/Small / Local Model", "llmops/Guardrails", "llmops/Token & Cost Metering", "rag/Semantic Cache", "llmops/Tracing", "tpl/LLM Chat App"] },
   { id: "rag", title: "RAG starter", desc: "From documents to grounded answers with citations.", keys: ["rag/Data Sources", "rag/Loader / Parser", "rag/Chunker", "ai/Embedding Model", "rag/Vector Index", "rag/Hybrid Retriever", "ai/Reranker", "rag/Context Builder", "ai/LLM", "rag/Citations", "tpl/RAG Pipeline"] },
   { id: "agents", title: "AI agents and MCP", desc: "One agent with tools, memory, a sandbox and a human in the loop.", keys: ["agent/AI Agent", "agent/Planner", "agent/Tools", "agent/MCP Server", "agent/Short-term Memory", "agent/Long-term Memory", "agent/Human Approval", "agent/Code Sandbox", "agentic/Autonomous Agent", "agentic/MCP Architecture", "agentic/Human-in-the-Loop", "link/Tool Call Loop", "link/Agent Loop Ring"] },
@@ -831,6 +836,10 @@ PACKS.forEach(p => { p.items = p.keys.map(k => { const [c, ...t] = k.split("/");
 const PK = Object.fromEntries(PACKS.map(p => [p.id, p]));
 /* a pack that holds a full design with a practice question links straight to it (Blocks -> Practice twin) */
 const packPractise = p => { if (p.id === "interview") return `<a class="pill ghost" href="practice/">Practise an interview</a>`; const d = p.items.find(i => BYKIT[slug(i)]); return d ? `<a class="pill ghost" href="practice/#q=${BYKIT[slug(d)]}">Practise ${esc(d.title)}</a>` : ""; };
+
+/* block preview -> estimator twin: the node in "How the numbers connect" that sizes this block (estimate/#go=links&n=<node>) */
+const EST = [["pattern-cache-aside", "d:cache", "Cache"], ["cache-cache-", "d:cache", "Cache"], ["cache-redis", "d:cache", "Cache"], ["cache-memcached", "d:cache", "Cache"], ["data-read-replica", "d:repl", "Read replicas"], ["pattern-read-replicas", "d:repl", "Read replicas"], ["data-shard", "d:shard", "Shards"], ["pattern-sharding", "d:shard", "Shards"], ["msg-message-queue", "d:queue", "Queue"], ["msg-sqs", "d:queue", "Queue"], ["msg-rabbitmq", "d:queue", "Queue"], ["edge-cdn", "d:cdn", "CDN"], ["pattern-multi-region", "d:multi", "Multi-region"], ["edge-load-balancer", "d:lb", "Load balancer"], ["data-object-storage", "d:obj", "Object storage"], ["ops-slo-error-budget", "m:eb", "Error budget"], ["ops-uptime-status", "m:dn", "Downtime allowed"]];
+const estNode = i => { const s = slug(i), e = EST.find(([p]) => s.startsWith(p)); return e ? [e[1], e[2]] : null; };
 
 /* icons */
 const IC = {
@@ -1042,6 +1051,8 @@ function open(i, list) {
   const hasReal = ((LEARN.R[slug(i)] || {}).roles || []).length > 0; // "In real systems" already lists them
   const us = hasReal ? [] : (PRACTICE.u[slug(i)] || []).filter(s => PQ[s] && s !== qs), ue = $("#suses"); ue.hidden = !us.length;
   ue.innerHTML = us.length ? `<span class="sub">Practise it in ${us.length} interview question${us.length > 1 ? "s" : ""}</span><div class="chips">${us.slice(0, 5).map(s => `<a class="chip" href="practice/#q=${s}"><i class="lvd ${PQ[s][1]}"></i>${esc(PQ[s][0])}</a>`).join("")}${us.length > 5 ? `<a class="chip" href="practice/#uses=${slug(i)}&t=${encodeURIComponent(i.title)}">+${us.length - 5} more</a>` : ""}</div>` : "";
+  const en = estNode(i), ee = $("#sest"); ee.hidden = !en;
+  ee.innerHTML = en ? `<span class="sub">Size it with your numbers</span><div class="chips"><a class="chip" href="estimate/#go=links&n=${en[0]}" data-est="${en[0]}">${esc(en[1])} in the estimator</a></div>` : "";
   if (!sheet.open) { openedAt = location.hash; sheet.showModal(); }
   sheet.querySelector(".sh-body").scrollTop = 0;
   try { history.replaceState(null, "", "#i=" + slug(i)); } catch (e) {}
