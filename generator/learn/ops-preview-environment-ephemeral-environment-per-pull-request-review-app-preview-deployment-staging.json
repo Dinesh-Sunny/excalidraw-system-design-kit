@@ -1,0 +1,268 @@
+{
+ "family": "ops",
+ "reviewed": "Nov 2026",
+ "what": "A preview environment is a short-lived copy of your app, made for one pull request, with its own link. Reviewers (and coding agents) can click around the real change before it merges, and it is removed when the PR closes.",
+ "like": "Like a show home built for each new design: people walk through it before the real house changes, then it is packed away.",
+ "why": [
+  "Review the running change, not just the diff",
+  "Catch problems before main",
+  "Give agents a real place to test their work"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "pr",
+    "t": "Pull request|opened or pushed",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "code"
+   },
+   {
+    "id": "ci",
+    "t": "CI / platform|build",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "cicd2"
+   },
+   {
+    "id": "env",
+    "t": "Preview env|services + new DB",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "previewenv"
+   },
+   {
+    "id": "seed",
+    "t": "Seed data|no production data",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "db"
+   },
+   {
+    "id": "url",
+    "t": "Unique link|posted on the PR",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "edge",
+    "i": "globe"
+   },
+   {
+    "id": "rv",
+    "t": "Reviewers + agents|try it",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "users"
+   },
+   {
+    "id": "del",
+    "t": "Tear down|on merge or close",
+    "x": 280,
+    "y": 340,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "check"
+   }
+  ],
+  "edges": [
+   [
+    "pr",
+    "ci",
+    "webhook"
+   ],
+   [
+    "ci",
+    "env",
+    "deploy"
+   ],
+   [
+    "env",
+    "seed",
+    "fresh copy"
+   ],
+   [
+    "env",
+    "url",
+    "link"
+   ],
+   [
+    "url",
+    "rv",
+    "open"
+   ],
+   [
+    "pr",
+    "del",
+    "closed"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Open a PR",
+    "d": "Opening or pushing to a pull request starts a build.",
+    "hl": [
+     "pr",
+     "ci"
+    ]
+   },
+   {
+    "t": "Copy the stack",
+    "d": "The platform creates fresh copies of the services and databases this change needs.",
+    "hl": [
+     "env"
+    ]
+   },
+   {
+    "t": "Add safe data",
+    "d": "Databases start empty, so a seed step fills them with test data, never production data.",
+    "hl": [
+     "seed"
+    ]
+   },
+   {
+    "t": "Share the link",
+    "d": "The preview gets its own link, posted on the PR, and updates on every new commit.",
+    "hl": [
+     "url",
+     "rv"
+    ]
+   },
+   {
+    "t": "Clean up",
+    "d": "When the PR is merged or closed (or sits idle), the environment is destroyed to stop the cost.",
+    "hl": [
+     "del"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "1 per PR",
+   "l": "Render creates a fresh copy of services, datastores and env groups for every pull request",
+   "s": "https://render.com/docs/preview-environments"
+  },
+  {
+   "v": "no expiry by default",
+   "l": "Render keeps a preview until the PR closes unless you set expireAfterDays",
+   "s": "https://render.com/docs/preview-environments"
+  },
+  {
+   "v": "2 links",
+   "l": "Vercel previews get a branch link (latest commit) and a commit link (that exact build)",
+   "s": "https://vercel.com/docs/deployments/preview-deployments"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Full stack or front end only",
+   "d": "Front-end previews are cheap; full stacks with databases catch more but cost more."
+  },
+  {
+   "t": "Shared or own database",
+   "d": "Your own copy per PR is safest; a shared staging database is cheaper but changes collide."
+  },
+  {
+   "t": "Who can see it",
+   "d": "Keep previews behind sign-in or a share link, and mark them noindex."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "ops-ci-cd-pipeline-deploy-github-actions",
+   "why": "The pipeline that builds and deploys"
+  },
+  {
+   "slug": "ops-uptime-status-status-page-health-checks-incidents-synthetic-monitoring",
+   "why": "Checks that production stays up"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Production data in previews",
+   "d": "A preview database is filled from production.",
+   "see": "Real customer data in a throwaway place",
+   "fix": "Seed with test data only"
+  },
+  {
+   "t": "Previews never die",
+   "d": "No teardown or expiry.",
+   "see": "Cloud bill grows every week",
+   "fix": "Destroy on close and set an idle expiry"
+  },
+  {
+   "t": "Secrets leak to previews",
+   "d": "Production keys are used for previews.",
+   "see": "A preview can touch real systems",
+   "fix": "Separate preview secrets per environment"
+  }
+ ],
+ "say": [
+  "Every PR gets its own preview environment with a link on the PR, rebuilt on each commit.",
+  "Databases are fresh copies seeded with test data, and previews use their own secrets.",
+  "Previews are destroyed when the PR closes, with an idle expiry to control cost."
+ ],
+ "followups": [
+  {
+   "q": "How do you keep cost down?",
+   "a": "Smaller plans for preview services, build only what the change touched, and tear down on close or after idle days."
+  },
+  {
+   "q": "How do coding agents use previews?",
+   "a": "They deploy their branch, run checks or browse the preview, and attach the link to their PR for a human to review."
+  }
+ ],
+ "today": "Teams pair background coding agents with preview environments, so each agent PR arrives with a working link to try.",
+ "check": [
+  {
+   "q": "When should a preview environment be removed?",
+   "a": "When its pull request is merged or closed",
+   "d": [
+    "Never",
+    "Every hour",
+    "When production deploys"
+   ],
+   "why": "It exists only for reviewing that change."
+  },
+  {
+   "q": "What data belongs in a preview database?",
+   "a": "Seeded test data",
+   "d": [
+    "A full production copy",
+    "Customer exports",
+    "Nothing, ever"
+   ],
+   "why": "Previews are less protected than production."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Render Docs - Preview environments",
+   "u": "https://render.com/docs/preview-environments"
+  },
+  {
+   "t": "Vercel Docs - Environments (preview deployments)",
+   "u": "https://vercel.com/docs/deployments/preview-deployments"
+  }
+ ]
+}

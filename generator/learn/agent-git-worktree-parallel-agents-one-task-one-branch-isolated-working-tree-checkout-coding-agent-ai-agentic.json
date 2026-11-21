@@ -1,0 +1,269 @@
+{
+ "family": "agent",
+ "reviewed": "Nov 2026",
+ "what": "A git worktree is a second (or tenth) working folder for the same repository, each on its own branch. Coding agents use one worktree per task, so several agents can edit, build and test in parallel without stepping on each other's files.",
+ "like": "Like giving every cook their own cutting board from the same pantry: the ingredients (history) are shared, but nobody chops on someone else's board.",
+ "why": [
+  "Run many agent tasks on one repo at once",
+  "Each task gets a clean, reviewable branch",
+  "No second clone to download or keep in sync"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "t",
+    "t": "Tasks|fix bug, add test",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "tasks"
+   },
+   {
+    "id": "o",
+    "t": "Orchestrator|one task, one tree",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "agent",
+    "i": "harness"
+   },
+   {
+    "id": "r",
+    "t": "Repo .git|shared history",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "db"
+   },
+   {
+    "id": "a",
+    "t": "Worktree A|branch task-a",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "agent",
+    "i": "worktree"
+   },
+   {
+    "id": "b",
+    "t": "Worktree B|branch task-b",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "agent",
+    "i": "worktree"
+   },
+   {
+    "id": "ci",
+    "t": "Tests + PR|per branch",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "cicd2"
+   },
+   {
+    "id": "c",
+    "t": "Clean up|remove + prune",
+    "x": 280,
+    "y": 340,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "check"
+   }
+  ],
+  "edges": [
+   [
+    "t",
+    "o",
+    "queue"
+   ],
+   [
+    "o",
+    "r",
+    "git worktree add"
+   ],
+   [
+    "o",
+    "a",
+    "agent 1"
+   ],
+   [
+    "o",
+    "b",
+    "agent 2"
+   ],
+   [
+    "b",
+    "ci",
+    "push"
+   ],
+   [
+    "ci",
+    "c",
+    "merged"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Pick a task",
+    "d": "The orchestrator takes one task from the queue and names a branch for it.",
+    "hl": [
+     "t",
+     "o"
+    ]
+   },
+   {
+    "t": "Add a worktree",
+    "d": "git worktree add makes a new folder on that branch; it shares the repo's history and objects, but has its own HEAD and index.",
+    "hl": [
+     "o",
+     "r"
+    ]
+   },
+   {
+    "t": "Work in parallel",
+    "d": "Each agent edits and runs tests only in its own folder, so two agents never overwrite each other.",
+    "hl": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "t": "Ship the branch",
+    "d": "The agent pushes its branch and opens a pull request for review.",
+    "hl": [
+     "ci"
+    ]
+   },
+   {
+    "t": "Clean up",
+    "d": "git worktree remove deletes a clean worktree; prune clears records of folders deleted by hand.",
+    "hl": [
+     "c"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "1 branch : 1 worktree",
+   "l": "git refuses to check out a branch that another worktree already has checked out (unless forced)",
+   "s": "https://git-scm.com/docs/git-worktree"
+  },
+  {
+   "v": "HEAD + index",
+   "l": "the per-worktree files; everything under refs/ and the object store is shared",
+   "s": "https://git-scm.com/docs/git-worktree"
+  },
+  {
+   "v": ".claude/worktrees/<name>",
+   "l": "where Claude Code puts a worktree started with --worktree, on branch worktree-<name>",
+   "s": "https://code.claude.com/docs/en/worktrees"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Worktree or full clone",
+   "d": "A worktree is quick and light because history is shared; a separate clone or container gives stronger isolation for untrusted code."
+  },
+  {
+   "t": "Worktree or sandbox",
+   "d": "A worktree isolates files only. Untrusted code still needs a sandbox or microVM around it."
+  },
+  {
+   "t": "Untracked files",
+   "d": "New worktrees do not get your .env or local config; copy the few files a task needs on purpose."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "agent-code-sandbox-code-execution-e2b-container-isolated-ai-agentic",
+   "why": "Isolates running code, not just files"
+  },
+  {
+   "slug": "agent-microvm-sandbox-agent-sandbox-firecracker-gvisor-kata-isolation-untrusted-code-per-run-microvm-ai-agentic",
+   "why": "Strong isolation for untrusted runs"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Two agents, one folder",
+   "d": "Parallel agents share a single checkout.",
+   "see": "Half-written files and confusing test results",
+   "fix": "One worktree per task"
+  },
+  {
+   "t": "Worktrees pile up",
+   "d": "Finished tasks leave folders and branches behind.",
+   "see": "Disk fills up, stale branches everywhere",
+   "fix": "Remove clean worktrees when a task ends; prune on a schedule"
+  },
+  {
+   "t": "Same branch twice",
+   "d": "Two tasks try to use the same branch.",
+   "see": "git refuses to add the worktree",
+   "fix": "A fresh branch name per task"
+  }
+ ],
+ "say": [
+  "Each agent task gets its own git worktree on its own branch, so many agents work in one repo at the same time.",
+  "Worktrees share history and objects, so they are cheap to create; HEAD and the index are per worktree.",
+  "For untrusted code I still run each worktree inside a sandbox, and I remove worktrees when the task ends."
+ ],
+ "followups": [
+  {
+   "q": "Why not just clone the repo per task?",
+   "a": "A clone copies history and must be kept in sync; a worktree reuses the same object store and is ready in moments."
+  },
+  {
+   "q": "What stops two agents clashing on a branch?",
+   "a": "git itself: a branch can be checked out in only one worktree at a time."
+  }
+ ],
+ "today": "Coding-agent tools now start parallel sessions in their own worktrees (for example Claude Code's --worktree flag), so you can run several tasks on one repo side by side.",
+ "check": [
+  {
+   "q": "What does a linked worktree NOT share with the main one?",
+   "a": "Its HEAD and index",
+   "d": [
+    "The commit history",
+    "The remote",
+    "The object store"
+   ],
+   "why": "Those are per-worktree; refs and objects are shared."
+  },
+  {
+   "q": "Which command cleans up after a folder was deleted by hand?",
+   "a": "git worktree prune",
+   "d": [
+    "git gc --force",
+    "git reset --hard",
+    "git branch -D"
+   ],
+   "why": "prune removes worktree records whose folders are missing."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Git - git-worktree documentation",
+   "u": "https://git-scm.com/docs/git-worktree"
+  },
+  {
+   "t": "Claude Code - Run parallel sessions with worktrees",
+   "u": "https://code.claude.com/docs/en/worktrees"
+  }
+ ]
+}

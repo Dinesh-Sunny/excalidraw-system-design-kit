@@ -75,6 +75,8 @@ const PRE = [
   { q: "news-feed", t: "News Feed", s: "300M users, 10 feed loads a day", v: { u: 3e8, w: 0.5, r: 20, p: 3, s: 1000, rs: 1e4, y: 5, l: 200, a: 99.95 }, hops: ["dc", "dc", "dc", "mem"] },
   { q: "proximity-service", t: "Proximity Service", s: "100M users, 5 searches each", v: { u: 1e8, w: 0.05, r: 100, p: 5, s: 1000, rs: 5000, y: 5, l: 100, a: 99.95 }, hops: ["dc", "dc", "ssd4"] },
   { q: "search-autocomplete", t: "Search Autocomplete", s: "10B searches, 5 keystrokes each", v: { u: 1e9, w: 10, r: 5, p: 2, s: 100, rs: 200, y: 1, l: 100, a: 99.95 }, hops: ["dc", "dc", "mem"] },
+  { q: "video-streaming", t: "Video Streaming", s: "500 hours uploaded a minute, CDN serves the views", v: { u: 2e8, w: 0.02, r: 250, p: 3, s: 1e9, rs: 3.75e8, y: 5, l: 2000, a: 99.95 }, hops: ["dc", "dc", "ssd"] },
+  { q: "web-crawler", t: "Web Crawler", s: "1B pages a month, about 400 pages/s", v: { u: 3.3e7, w: 1, r: 0.1, p: 1.5, s: 5e5, rs: 5e5, y: 0.1, l: 5000, a: 99.9 }, hops: ["dc", "sea", "ssd"] },
   { q: "ride-sharing", t: "Ride Sharing", s: "1M drivers sharing location every 4 s", v: { u: 1e6, w: 21600, r: 0.2, p: 2, s: 100, rs: 100, y: 0.1, l: 500, a: 99.99 }, hops: ["dc", "dc", "mem", "dc"] },
   { q: "notification-system", t: "Notification System", s: "10M notifications a day, big bursts", v: { u: 1e7, w: 1, r: 1, p: 80, s: 1000, rs: 1000, y: 1, l: 1000, a: 99.9 }, hops: ["dc", "dc", "ssd4", "sea"] },
   { q: "payment-system", t: "Payment System", s: "1M payments a day, 100× on sale days", v: { u: 1e6, w: 1, r: 2, p: 100, s: 2000, rs: 2000, y: 7, l: 500, a: 99.99 }, hops: ["dc", "dc", "ssd4", "dc", "sea"] },

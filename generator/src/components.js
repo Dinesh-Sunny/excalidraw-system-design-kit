@@ -163,6 +163,8 @@ export const SECTIONS = [
     ["Trace Store\n+ Replay", "tracereplay", "agent traces spans opentelemetry genai replay rewind time travel debug runs"],
     ["Spend Cap /\nCost Meter", "spendcap", "budget token cost meter per tenant per run limit quota llm spend"],
     ["MCP Gateway", "mcpgw", "mcp proxy gateway routing auth tool allowlist mcp-method mcp-name headers audit"],
+    ["Git Worktree", "worktree", "parallel agents one task one branch isolated working tree checkout coding agent"],
+    ["Code Search Index", "codeidx", "code search ngram trigram symbols repo index blackbird zoekt grep coding agent"],
   ], tags: "ai agentic" },
   { cat: "agent", no: "09", label: "Deep Agents (LangChain)", theme: "agent", noSection: true, items: [
     ["Todo List\n(write_todos)", "todolist", "planning todos pending in progress completed task plan deep agents"],
@@ -220,6 +222,8 @@ export const SECTIONS = [
     ["SLO / Error Budget", "slogauge", "sli slo burn rate alerts reliability sre error budget"],
     ["Audit Log", "auditlog", "who did what append only tamper evident compliance soc2 security trail"],
     ["Policy Engine (OPA)", "opa", "opa rego cedar authorization policy as code rbac abac allow deny"],
+    ["Merge Queue", "mergeq", "merge train pull requests ci merge group gh-readonly-queue main stays green"],
+    ["Preview Environment", "previewenv", "ephemeral environment per pull request review app preview deployment staging"],
   ]},
   { cat: "ext", no: "13", label: "External systems", theme: "ext", items: [
     ["Third-party API", "cloud", "external partner saas"],

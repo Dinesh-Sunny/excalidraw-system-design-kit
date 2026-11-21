@@ -433,6 +433,19 @@ Object.assign(ICONS, {
     E(x + 31, y + 6, 6, 6, c, "#51cf66", 1)],
 });
 
+// 21 Nov: coding-agent blocks (Git Worktree, Code Search Index, AGENTS.md Rules File, Preview Environment).
+Object.assign(ICONS, {
+  worktree: (x, y, c) => [E(x + 3, y + 3, 7, 7, c, "#ffd8a8", 1.2), P(x, y, [[6.5, 10], [6.5, 34]], c, 1.6), P(x, y, [[6.5, 16], [14, 16], [20, 10]], c, 1.4, { roundness: { type: 2 } }), P(x, y, [[6.5, 24], [14, 24], [20, 30]], c, 1.4, { roundness: { type: 2 } }),
+    R(x + 20, y + 3, 17, 13, c, "#d3f9d8", 1.2, true), R(x + 20, y + 24, 17, 13, c, "#d0ebff", 1.2, true), P(x, y, [[23, 8], [34, 8]], c, 1), P(x, y, [[23, 11.5], [30, 11.5]], c, 1), P(x, y, [[23, 29], [34, 29]], c, 1), P(x, y, [[23, 32.5], [30, 32.5]], c, 1), E(x + 3, y + 31, 7, 7, c, WHITE, 1.2)],
+  codeidx: (x, y, c) => [R(x + 1, y + 2, 24, 30, c, WHITE, 1.3, false), T2(x + 4, y + 5, "</>", c, 9, 3), P(x, y, [[4, 19], [18, 19]], c, 1), P(x, y, [[4, 24], [14, 24]], c, 1), P(x, y, [[4, 28], [20, 28]], c, 1),
+    E(x + 17, y + 16, 15, 15, c, "#fff3bf", 1.6), P(x, y, [[30, 29], [38, 37]], c, 2.4), T2(x + 20, y + 19, "lim", c, 6, 3)],
+  mergeq: (x, y, c) => [...[4, 14, 24].map((v, k) => R(x + v, y + 3, 8, 10, c, ["#d3f9d8", "#d3f9d8", "#fff3bf"][k], 1.1, true)), P(x, y, [[2, 18], [36, 18]], c, 1, { strokeStyle: "dashed" }),
+    P(x, y, [[8, 13], [8, 24], [20, 32]], c, 1.4, { roundness: { type: 2 } }), P(x, y, [[18, 13], [18, 24], [20, 32]], c, 1.4, { roundness: { type: 2 } }), P(x, y, [[28, 13], [28, 24], [20, 32]], c, 1.4, { roundness: { type: 2 } }),
+    P(x, y, [[20, 32], [36, 32]], c, 2, { endArrowhead: "arrow" }), E(x + 17, y + 29, 6, 6, c, "#b2f2bb", 1.2)],
+  previewenv: (x, y, c) => [R(x + 1, y + 3, 30, 24, c, WHITE, 1.4, true), P(x, y, [[1, 9], [31, 9]], c, 1), E(x + 3.5, y + 5, 2.5, 2.5, c, "#ffc9c9", 0.8), E(x + 7, y + 5, 2.5, 2.5, c, "#ffec99", 0.8), E(x + 10.5, y + 5, 2.5, 2.5, c, "#b2f2bb", 0.8),
+    P(x, y, [[6, 15], [20, 15]], c, 1), P(x, y, [[6, 20], [16, 20]], c, 1), E(x + 22, y + 20, 16, 16, c, "#d0ebff", 1.4), P(x, y, [[30, 23], [30, 28], [34, 30]], c, 1.3), P(x, y, [[6, 33], [18, 33]], c, 1.2, { strokeStyle: "dashed" })],
+});
+
 // 14 Nov: observability + security blocks (OTel Collector, SLO / Error Budget, Audit Log, Policy Engine).
 Object.assign(ICONS, {
   otelcol: (x, y, c) => [R(x + 1, y + 4, 8, 7, c, "#d0ebff", 1.1, false), R(x + 1, y + 16, 8, 7, c, "#d3f9d8", 1.1, false), R(x + 1, y + 28, 8, 7, c, "#fff3bf", 1.1, false),

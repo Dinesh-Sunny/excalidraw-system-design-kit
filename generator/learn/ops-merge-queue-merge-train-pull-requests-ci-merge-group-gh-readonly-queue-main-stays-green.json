@@ -1,0 +1,258 @@
+{
+ "family": "ops",
+ "reviewed": "Nov 2026",
+ "what": "A merge queue lines up approved pull requests and tests each one together with the latest main plus the PRs ahead of it, before it merges. Main stays green even when many people, or many agents, merge at once.",
+ "like": "Like a queue at a single-lane bridge with a safety check: each car is checked with the cars in front of it, and a car that fails steps aside without stopping the rest.",
+ "why": [
+  "Two PRs that pass alone can break main together",
+  "Busy repos merge many PRs a day",
+  "Agent-written PRs arrive faster than people can rebase"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "p",
+    "t": "Approved PRs|ready to merge",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "users"
+   },
+   {
+    "id": "q",
+    "t": "Merge queue|first in, first out",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "mergeq"
+   },
+   {
+    "id": "g",
+    "t": "Merge groups|main + PRs ahead",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "worktree"
+   },
+   {
+    "id": "ci",
+    "t": "CI|merge_group event",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "cicd2"
+   },
+   {
+    "id": "m",
+    "t": "Main|always green",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "check"
+   },
+   {
+    "id": "x",
+    "t": "Removed|author told",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "ops",
+    "i": "bell"
+   }
+  ],
+  "edges": [
+   [
+    "p",
+    "q",
+    "add to queue"
+   ],
+   [
+    "q",
+    "g",
+    "temporary branches"
+   ],
+   [
+    "g",
+    "ci",
+    "test"
+   ],
+   [
+    "ci",
+    "m",
+    "pass: merge"
+   ],
+   [
+    "ci",
+    "x",
+    "fail: drop PR"
+   ],
+   [
+    "x",
+    "q",
+    "rebuild the rest"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Queue it",
+    "d": "Approved PRs join the queue in order.",
+    "hl": [
+     "p",
+     "q"
+    ]
+   },
+   {
+    "t": "Group with what is ahead",
+    "d": "For each PR the queue makes a temporary branch: latest main + the PRs ahead + this PR.",
+    "hl": [
+     "g"
+    ]
+   },
+   {
+    "t": "Test the group",
+    "d": "CI runs on that branch through the merge_group event (workflows must listen for it).",
+    "hl": [
+     "ci"
+    ]
+   },
+   {
+    "t": "Merge when green",
+    "d": "When the checks pass, the PR merges, so main has already been tested in that exact state.",
+    "hl": [
+     "m"
+    ]
+   },
+   {
+    "t": "Drop a failure",
+    "d": "A failing PR leaves the queue and the groups behind it are rebuilt without it.",
+    "hl": [
+     "x",
+     "q"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "1 to 100",
+   "l": "the range for how many merge_group builds run at once, and for group size",
+   "s": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue"
+  },
+  {
+   "v": "2,500 PRs a month",
+   "l": "merged into GitHub's monorepo by 500+ engineers through its merge queue",
+   "s": "https://github.blog/engineering/engineering-principles/how-github-uses-merge-queue-to-ship-hundreds-of-changes-every-day/"
+  },
+  {
+   "v": "33%",
+   "l": "drop in average wait time GitHub saw after moving to merge queue",
+   "s": "https://github.blog/engineering/engineering-principles/how-github-uses-merge-queue-to-ship-hundreds-of-changes-every-day/"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Group size",
+   "d": "Bigger groups merge more per CI run but a failure throws more work away."
+  },
+  {
+   "t": "Build concurrency",
+   "d": "More parallel groups cut waiting but cost more CI minutes."
+  },
+  {
+   "t": "Queue or simple rebase rule",
+   "d": "Small teams can require \"up to date with main\"; a queue pays off once PRs pile up."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "ops-ci-cd-pipeline-deploy-github-actions",
+   "why": "Builds and deploys each change"
+  },
+  {
+   "slug": "agent-git-worktree-parallel-agents-one-task-one-branch-isolated-working-tree-checkout-coding-agent-ai-agentic",
+   "why": "Where parallel agent branches come from"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "CI ignores merge_group",
+   "d": "Workflows only listen for pull_request.",
+   "see": "Required checks never report, nothing merges",
+   "fix": "Add the merge_group trigger"
+  },
+  {
+   "t": "Flaky tests",
+   "d": "Random failures drop good PRs.",
+   "see": "Queue churns and people stop trusting it",
+   "fix": "Fix or quarantine flaky tests; retry once"
+  },
+  {
+   "t": "Jumping the queue",
+   "d": "A PR is moved to the front often.",
+   "see": "Every group in progress is rebuilt",
+   "fix": "Save jumps for real emergencies"
+  }
+ ],
+ "say": [
+  "A merge queue tests each PR on top of the latest main plus the PRs ahead of it, so main is green after every merge.",
+  "CI runs on temporary branches through the merge_group event; a failing PR is removed and the rest are rebuilt.",
+  "I tune group size and build concurrency to trade CI cost against waiting time."
+ ],
+ "followups": [
+  {
+   "q": "Why can two passing PRs break main?",
+   "a": "Each was tested against an older main; together they can conflict in behaviour even with no text conflict."
+  },
+  {
+   "q": "Why does this matter more with coding agents?",
+   "a": "Agents open many small PRs in parallel, so the merge step becomes the bottleneck and the risk."
+  }
+ ],
+ "today": "With background coding agents opening many PRs a day, merge queues are becoming the default way to keep main green.",
+ "check": [
+  {
+   "q": "What does a merge group contain?",
+   "a": "Latest main, the PRs ahead, and this PR",
+   "d": [
+    "Only this PR",
+    "Only main",
+    "Every open PR"
+   ],
+   "why": "That is exactly the state main will be in after the merge."
+  },
+  {
+   "q": "What happens when a PR in the queue fails CI?",
+   "a": "It is removed and later groups are rebuilt",
+   "d": [
+    "Main is rolled back",
+    "The whole queue stops for a day",
+    "It merges anyway"
+   ],
+   "why": "The rest keep moving without it."
+  }
+ ],
+ "sources": [
+  {
+   "t": "GitHub Docs - Managing a merge queue",
+   "u": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue"
+  },
+  {
+   "t": "GitHub Blog - How GitHub uses merge queue",
+   "u": "https://github.blog/engineering/engineering-principles/how-github-uses-merge-queue-to-ship-hundreds-of-changes-every-day/"
+  }
+ ]
+}

@@ -4,6 +4,12 @@ All notable changes to the kit. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-11-21
+Coding agents: everything around an agent that ships code. The library now has 4,462 items.
+- 4 new blocks, each with its own icon, a sourced lesson and real tools: Git Worktree (one task, one branch, one folder, so many agents work in one repo at once), Code Search Index (n-gram index sharded by blob id, from GitHub's code search engine), Merge Queue (each PR tested with the latest main and the PRs ahead, so main stays green) and Preview Environment (a short-lived copy of the app with its own link for every pull request).
+- A new "Coding agents" starter pack (13 blocks) with a Practise pill for the Coding Agent question.
+- Two new starting points in the estimator, Video Streaming and Web Crawler, with the same numbers as their practice questions. The estimates step of those questions now opens them directly.
+
 ## [1.11.0] - 2026-11-14
 Observability and security, plus four new starter packs. The library now has 4,458 items.
 - 4 new ops blocks, each with its own icon, a sourced lesson and real tools: OTel Collector (receivers, processors and exporters, agent-to-gateway with tail sampling), SLO / Error Budget (multiwindow burn-rate alerts from the Google SRE workbook), Audit Log (who, what, when and where, with a signed digest chain) and Policy Engine (OPA or Cedar, default deny, decision logs).

@@ -3414,6 +3414,58 @@
     "Docker MCP Gateway",
     "https://docs.docker.com/ai/mcp-gateway/"
    ]
+  ],
+  "agent-git-worktree": [
+   [
+    "Git worktree",
+    "https://git-scm.com/docs/git-worktree"
+   ],
+   [
+    "Claude Code worktrees",
+    "https://code.claude.com/docs/en/worktrees"
+   ]
+  ],
+  "agent-code-search-index": [
+   [
+    "Zoekt",
+    "https://github.com/google/zoekt"
+   ],
+   [
+    "GitHub code search",
+    "https://github.com/features/code-search"
+   ],
+   [
+    "Sourcegraph",
+    "https://sourcegraph.com/"
+   ]
+  ],
+  "ops-merge-queue": [
+   [
+    "GitHub merge queue",
+    "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue"
+   ],
+   [
+    "GitLab merge trains",
+    "https://docs.gitlab.com/ci/pipelines/merge_trains/"
+   ],
+   [
+    "Mergify",
+    "https://mergify.com/"
+   ]
+  ],
+  "ops-preview-environment": [
+   [
+    "Render preview environments",
+    "https://render.com/docs/preview-environments"
+   ],
+   [
+    "Vercel preview deployments",
+    "https://vercel.com/docs/deployments/preview-deployments"
+   ],
+   [
+    "Netlify deploy previews",
+    "https://docs.netlify.com/deploy/deploy-types/deploy-previews/"
+   ]
   ]
  },
  "designs": {

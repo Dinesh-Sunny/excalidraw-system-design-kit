@@ -1,0 +1,269 @@
+{
+ "family": "agent",
+ "reviewed": "Nov 2026",
+ "what": "A code search index lets people and coding agents find any string, symbol or regex across huge numbers of files in milliseconds. It breaks code into short character sequences (n-grams) and keeps a map from each one to the files that contain it, so a search only opens the few files that could match.",
+ "like": "Like the index at the back of a giant cookbook: instead of reading every page for \"lim\", you look up \"lim\" and jump straight to the right pages.",
+ "why": [
+  "Grep over a big codebase is far too slow per query",
+  "Agents need fast, exact lookups to find where to edit",
+  "Find usages and definitions across many repos"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "g",
+    "t": "Git pushes|new commits",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "code"
+   },
+   {
+    "id": "k",
+    "t": "Event stream|index this",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "msg",
+    "i": "queue"
+   },
+   {
+    "id": "ix",
+    "t": "Indexer|split into n-grams",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "service"
+   },
+   {
+    "id": "sh",
+    "t": "Index shards|by blob id",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "codeidx"
+   },
+   {
+    "id": "q",
+    "t": "Query service|fan out",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "search"
+   },
+   {
+    "id": "a",
+    "t": "Agent or dev|search request",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "agent",
+    "i": "robot"
+   },
+   {
+    "id": "rk",
+    "t": "Rank + top results",
+    "x": 280,
+    "y": 340,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "chart"
+   }
+  ],
+  "edges": [
+   [
+    "g",
+    "k",
+    "push event"
+   ],
+   [
+    "k",
+    "ix",
+    "crawl repo"
+   ],
+   [
+    "ix",
+    "sh",
+    "write"
+   ],
+   [
+    "a",
+    "q",
+    "query"
+   ],
+   [
+    "q",
+    "sh",
+    "ask every shard"
+   ],
+   [
+    "q",
+    "rk",
+    "merge"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Something changed",
+    "d": "A push creates an event saying \"index this repo\".",
+    "hl": [
+     "g",
+     "k"
+    ]
+   },
+   {
+    "t": "Split into grams",
+    "d": "The indexer reads files and breaks them into short sequences, like lim, imi, mit, its for \"limits\".",
+    "hl": [
+     "ix"
+    ]
+   },
+   {
+    "t": "Store once",
+    "d": "Shard by the file's blob id: identical files across forks are stored and indexed once.",
+    "hl": [
+     "sh"
+    ]
+   },
+   {
+    "t": "Search",
+    "d": "The query asks every shard which files hold all the grams, then checks only those files.",
+    "hl": [
+     "a",
+     "q",
+     "sh"
+    ]
+   },
+   {
+    "t": "Rank",
+    "d": "Results from the shards are merged, ranked and the top ones returned.",
+    "hl": [
+     "rk"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "115 TB -> 28 TB",
+   "l": "code GitHub indexed, before and after removing duplicate files (2023)",
+   "s": "https://github.blog/engineering/architecture-optimization/the-technology-behind-githubs-new-code-search/"
+  },
+  {
+   "v": "~100 ms",
+   "l": "p99 time for one shard to answer a query in GitHub's engine (2023)",
+   "s": "https://github.blog/engineering/architecture-optimization/the-technology-behind-githubs-new-code-search/"
+  },
+  {
+   "v": "~120,000 docs/s",
+   "l": "ingest rate of GitHub's indexer (2023)",
+   "s": "https://github.blog/engineering/architecture-optimization/the-technology-behind-githubs-new-code-search/"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Exact or semantic",
+   "d": "An n-gram index finds exact strings and regex; an embedding index finds code by meaning. Many agents use both."
+  },
+  {
+   "t": "Build or run one",
+   "d": "Open-source engines like Zoekt (trigrams) cover most teams; a custom engine only pays off at very large scale."
+  },
+  {
+   "t": "Fresh or cheap",
+   "d": "Index on every push for fresh results, or batch updates to save compute."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "data-search-index-elasticsearch-elasticsearch-opensearch-inverted-index-full-text",
+   "why": "Word-based full-text search for prose"
+  },
+  {
+   "slug": "data-vector-db-pgvector-pinecone-weaviate-qdrant-embeddings-ann",
+   "why": "Search code by meaning with embeddings"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Indexing every fork",
+   "d": "Each copy of the same file is indexed again.",
+   "see": "Index grows many times larger",
+   "fix": "Deduplicate by blob id"
+  },
+  {
+   "t": "Index falls behind",
+   "d": "Indexer cannot keep up with pushes.",
+   "see": "Agents edit code that no longer exists",
+   "fix": "Event queue with partitions per shard; index changed files only"
+  },
+  {
+   "t": "Word tokenizer on code",
+   "d": "Prose search splits code at the wrong places.",
+   "see": "Searches for symbols or punctuation miss",
+   "fix": "Use n-grams that keep every character"
+  }
+ ],
+ "say": [
+  "I would index code as n-grams, mapping each short sequence to the files that hold it, so a query only reads candidate files.",
+  "Shard by blob id to spread load and store each unique file once; a push event drives incremental indexing.",
+  "Each query fans out to all shards, which answer in about 100 ms at p99, then results are merged and ranked."
+ ],
+ "followups": [
+  {
+   "q": "Why not just run grep?",
+   "a": "GitHub's own maths: grep across the whole corpus would manage about 0.01 queries a second. An index turns that into milliseconds."
+  },
+  {
+   "q": "How do agents use it?",
+   "a": "To find definitions, usages and similar code before editing, instead of reading the whole repo into context."
+  }
+ ],
+ "today": "Coding agents lean on fast code search (and often an embedding index beside it) to find the right files before they edit, keeping context small.",
+ "check": [
+  {
+   "q": "What does an n-gram index store?",
+   "a": "Which files contain each short character sequence",
+   "d": [
+    "A copy of every commit",
+    "Each file's embedding",
+    "A list of users"
+   ],
+   "why": "That lets the search open only files that could match."
+  },
+  {
+   "q": "Why shard by blob id?",
+   "a": "Spreads files evenly and stores duplicates once",
+   "d": [
+    "It sorts by date",
+    "It keeps repos together",
+    "It speeds up pushes"
+   ],
+   "why": "The same file in many forks has the same blob id."
+  }
+ ],
+ "sources": [
+  {
+   "t": "GitHub Blog - The technology behind GitHub's new code search",
+   "u": "https://github.blog/engineering/architecture-optimization/the-technology-behind-githubs-new-code-search/"
+  },
+  {
+   "t": "Zoekt - fast trigram based code search",
+   "u": "https://github.com/google/zoekt"
+  }
+ ]
+}

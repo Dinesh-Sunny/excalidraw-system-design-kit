@@ -13,10 +13,10 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 | 06 | [`sd:cache/`](#06-cache) | Caches | 6 |
 | 07 | [`sd:msg/`](#07-msg) | Messaging & streaming | 9 |
 | 08 | [`sd:ai/`](#08-ai) | AI models & inference | 19 |
-| 09 | [`sd:agent/`](#09-agent) | Agents & orchestration | 41 |
+| 09 | [`sd:agent/`](#09-agent) | Agents & orchestration | 43 |
 | 10 | [`sd:rag/`](#10-rag) | Knowledge & retrieval (RAG) | 12 |
 | 11 | [`sd:llmops/`](#11-llmops) | Safety, evals & LLMOps | 12 |
-| 12 | [`sd:ops/`](#12-ops) | Observability, security & ops | 14 |
+| 12 | [`sd:ops/`](#12-ops) | Observability, security & ops | 16 |
 | 13 | [`sd:ext/`](#13-ext) | External systems | 6 |
 | 14 | [`sd:zone/`](#14-zone) | Boundaries & zones | 9 |
 | 15 | [`sd:link/`](#15-link) | Arrows & connectors | 16 |
@@ -273,6 +273,8 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 - **Trace Store + Replay** - agent traces spans opentelemetry genai replay rewind time travel debug runs ai agentic
 - **Spend Cap / Cost Meter** - budget token cost meter per tenant per run limit quota llm spend ai agentic
 - **MCP Gateway** - mcp proxy gateway routing auth tool allowlist mcp-method mcp-name headers audit ai agentic
+- **Git Worktree** - parallel agents one task one branch isolated working tree checkout coding agent ai agentic
+- **Code Search Index** - code search ngram trigram symbols repo index blackbird zoekt grep coding agent ai agentic
 - **Todo List (write_todos)** - planning todos pending in progress completed task plan deep agents ai agentic langchain
 - **Task Tool (spawn sub-agent)** - delegate subagent isolated fork general purpose context isolation ai agentic langchain
 - **Async Sub-agents** - parallel background launch check update cancel subagents ai agentic langchain
@@ -340,6 +342,8 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 - **SLO / Error Budget** - sli slo burn rate alerts reliability sre error budget
 - **Audit Log** - who did what append only tamper evident compliance soc2 security trail
 - **Policy Engine (OPA)** - opa rego cedar authorization policy as code rbac abac allow deny
+- **Merge Queue** - merge train pull requests ci merge group gh-readonly-queue main stays green
+- **Preview Environment** - ephemeral environment per pull request review app preview deployment staging
 
 <a id="13-ext"></a>
 ## 13 `sd:ext/` External systems
