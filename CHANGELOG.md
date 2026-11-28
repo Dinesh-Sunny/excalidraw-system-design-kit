@@ -4,6 +4,14 @@ All notable changes to the kit. Versions follow [Semantic Versioning](https://se
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-11-28
+Storage internals: how databases spread, copy and protect your data. The library now has 4,466 items.
+- 4 new data blocks, each with its own icon, a sourced lesson and real tools: Consistent Hash Ring (tokens and virtual nodes, so adding a node moves only a small slice of keys), Quorum Replication (R + W > N, QUORUM and LOCAL_QUORUM), Write-Ahead Log (log first, one sequential flush per commit, replay after a crash) and Presigned Upload URL (short-lived signed links so big files go straight to object storage).
+- A new "Storage internals" starter pack (11 blocks).
+- Practice: the Coding Agent question has a new "Background agents" scenario that builds in Git Worktree, Code Search Index, Preview Environment and Merge Queue, with three new deep dives.
+- Two new starting points in the estimator, File Storage and Sync and RAG Pipeline, with the same numbers as their practice questions.
+- Fix: a practice link with a step that isn't a number (like `#q=url-shortener&s=scale`) now opens the first step instead of a blank page.
+
 ## [1.12.0] - 2026-11-21
 Coding agents: everything around an agent that ships code. The library now has 4,462 items.
 - 4 new blocks, each with its own icon, a sourced lesson and real tools: Git Worktree (one task, one branch, one folder, so many agents work in one repo at once), Code Search Index (n-gram index sharded by blob id, from GitHub's code search engine), Merge Queue (each PR tested with the latest main and the PRs ahead, so main stays green) and Preview Environment (a short-lived copy of the app with its own link for every pull request).

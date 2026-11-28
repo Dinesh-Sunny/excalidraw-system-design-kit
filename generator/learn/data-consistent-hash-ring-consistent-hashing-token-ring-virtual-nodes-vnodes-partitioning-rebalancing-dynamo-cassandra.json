@@ -1,0 +1,248 @@
+{
+ "family": "data",
+ "reviewed": "Nov 2026",
+ "what": "A consistent hash ring places every node at one or more points (tokens) on a circle of hash values. A key is hashed onto the circle and belongs to the next node clockwise, so adding or removing a node moves only a small slice of keys.",
+ "like": "Like seats around a round table: each guest sits by the next host clockwise. A new host pulls up a chair and only the guests right before them move over.",
+ "why": [
+  "hash(key) mod N reshuffles almost every key when N changes",
+  "Clusters grow and shrink while serving traffic",
+  "Replicas are found by walking the ring to the next distinct nodes"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "k",
+    "t": "Key|user:42",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "hash"
+   },
+   {
+    "id": "h",
+    "t": "Hash|token on the ring",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "hash"
+   },
+   {
+    "id": "r",
+    "t": "Token ring|vnodes per node",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "hashring"
+   },
+   {
+    "id": "a",
+    "t": "Node A|owns this range",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbshard"
+   },
+   {
+    "id": "b",
+    "t": "Nodes B, C|next replicas",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbreplica"
+   },
+   {
+    "id": "n",
+    "t": "New node|takes small slices",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbshard"
+   }
+  ],
+  "edges": [
+   [
+    "k",
+    "h",
+    "hash the key"
+   ],
+   [
+    "h",
+    "r",
+    "place on ring"
+   ],
+   [
+    "r",
+    "a",
+    "walk clockwise"
+   ],
+   [
+    "a",
+    "b",
+    "RF = 3"
+   ],
+   [
+    "n",
+    "r",
+    "add tokens"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Hash the key",
+    "d": "The key is hashed to a token, a point on the ring.",
+    "hl": [
+     "k",
+     "h"
+    ]
+   },
+   {
+    "t": "Walk clockwise",
+    "d": "The first node met clockwise owns that token range.",
+    "hl": [
+     "r",
+     "a"
+    ]
+   },
+   {
+    "t": "Find replicas",
+    "d": "Keep walking until you meet RF distinct nodes; they hold the copies.",
+    "hl": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "t": "Add a node",
+    "d": "A new node takes tokens on the ring and only the ranges next to them move.",
+    "hl": [
+     "n",
+     "r"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "16",
+   "l": "default num_tokens (vnodes) per node in Cassandra's cassandra.yaml",
+   "s": "https://cassandra.apache.org/doc/latest/cassandra/managing/configuration/cass_yaml_file.html"
+  },
+  {
+   "v": "256",
+   "l": "the old default in Cassandra 2.x, when tokens were picked at random",
+   "s": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  },
+  {
+   "v": "2 x (RF - 1)",
+   "l": "extra ring neighbours each token can add, so more tokens means more failure combinations",
+   "s": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Tokens per node",
+   "d": "More vnodes spread load and rebuilds evenly; fewer keep repairs simple and outages less likely."
+  },
+  {
+   "t": "Random or planned tokens",
+   "d": "Random needs many tokens to balance; a token allocator balances with few."
+  },
+  {
+   "t": "Ring or fixed partitions",
+   "d": "Some systems pre-split into many fixed partitions and move whole partitions instead."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "pattern-sharding-hash-partition-shard-router",
+   "why": "The bigger picture: a router in front of shards"
+  },
+  {
+   "slug": "data-shard-partition-horizontal-scaling",
+   "why": "The shard each range lives on"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Hot key",
+   "d": "One key gets most of the traffic.",
+   "see": "One node melts while others idle",
+   "fix": "Cache it or split the key (salt or sub-keys)"
+  },
+  {
+   "t": "Too few tokens",
+   "d": "A small cluster with one token per node.",
+   "see": "Uneven ranges, uneven load",
+   "fix": "Use vnodes or a token allocator"
+  },
+  {
+   "t": "Naive modulo hashing",
+   "d": "hash(key) mod N instead of a ring.",
+   "see": "Adding one node moves nearly every key",
+   "fix": "Use a ring or fixed partitions"
+  }
+ ],
+ "say": [
+  "I hash keys onto a ring and each node owns the range before its tokens, so adding a node moves only a small fraction of keys.",
+  "Virtual nodes give each machine several tokens, which evens out load and spreads the work when a node joins or leaves.",
+  "Replicas are the next distinct nodes clockwise, up to the replication factor."
+ ],
+ "followups": [
+  {
+   "q": "Why not hash mod N?",
+   "a": "Changing N remaps almost every key, so a resize means moving nearly all the data."
+  },
+  {
+   "q": "Why did Cassandra lower the default token count?",
+   "a": "Many random tokens couple many nodes together and raise the chance an outage hits some range; a smarter allocator balances with fewer tokens."
+  }
+ ],
+ "today": "Dynamo-style rings still run Cassandra and ScyllaDB, and the same idea sits inside many caches and load balancers.",
+ "check": [
+  {
+   "q": "A key hashes to a point on the ring. Who owns it?",
+   "a": "The next node clockwise",
+   "d": [
+    "The node with the most data",
+    "A random node",
+    "The node that joined last"
+   ],
+   "why": "Ownership is defined by walking the ring in one direction."
+  },
+  {
+   "q": "What do virtual nodes fix?",
+   "a": "Uneven ranges and slow rebalancing in small clusters",
+   "d": [
+    "Slow disks",
+    "Network latency",
+    "Schema changes"
+   ],
+   "why": "Many tokens per machine make a small cluster behave like a large one."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Apache Cassandra - Dynamo architecture",
+   "u": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  },
+  {
+   "t": "Apache Cassandra - cassandra.yaml reference",
+   "u": "https://cassandra.apache.org/doc/latest/cassandra/managing/configuration/cass_yaml_file.html"
+  }
+ ]
+}

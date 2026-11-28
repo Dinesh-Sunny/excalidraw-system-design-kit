@@ -445,7 +445,7 @@ function route() {
   if (!q) { Q = null; document.body.classList.remove("run"); $("#vRun").hidden = true; $("#vPick").hidden = false; stopClock(); drawPick(); document.title = WALK ? "System designs - System Design Kit" : "Practice system design interviews - System Design Kit"; return; }
   const su = DISC ? { sc: "classic", lens: "", mode: "learn" } : SETUP.get(q.slug); setupMode = !DISC && (!su || h.get("s") === "setup");
   if (!Q || Q.slug !== q.slug || (su && Q.rid !== effective(q, su).rid) || (su && Q.su.lens !== su.lens)) { $("#stage").innerHTML = ""; tries = new Set(); last = null; cam = null; qtries = new Set(); qlast = null; Q = effective(q, su || { sc: "classic", lens: "", mode: "learn" }); STEPS = buildSteps(Q); const st = store.get()[Q.rid] || {}; step = st.done ? 0 : Math.min(st.step || 0, LAST()); blk = st.blk || 1; dv = 0; resetClock(); ev("practice-start/" + q.slug); }
-  if (h.get("s") && h.get("s") !== "done" && h.get("s") !== "setup") step = Math.max(0, Math.min(LAST(), +h.get("s") - 1));
+  if (h.get("s") && h.get("s") !== "done" && h.get("s") !== "setup") step = Math.max(0, Math.min(LAST(), (parseInt(h.get("s"), 10) || 1) - 1));
   open_ = false; finished = h.get("s") === "done"; pick = null;
   document.body.classList.add("run"); $("#vPick").hidden = true; $("#vRun").hidden = false;
   $("#rTitle").textContent = q.title; document.title = q.title + (WALK ? "" : " - Practice"); recentAdd(q.kit); $("#mKit").href = "../#i=" + q.kit; $("#mSave").textContent = onBoard(q.kit) ? "Remove design from my board" : "Save design to my board"; $("#rMenu").open = false;

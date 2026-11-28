@@ -433,6 +433,21 @@ Object.assign(ICONS, {
     E(x + 31, y + 6, 6, 6, c, "#51cf66", 1)],
 });
 
+// 28 Nov: storage internals blocks (Consistent Hash Ring, Quorum Replication, Write-Ahead Log, Presigned Upload URL).
+Object.assign(ICONS, {
+  quorum: (x, y, c) => [E(x + 14, y + 1, 10, 10, c, "#fff3bf", 1.3), ...[[2, 26], [14, 26], [26, 26]].map(([px, py], k) => R(x + px, y + py, 10, 10, c, k < 2 ? "#d3f9d8" : WHITE, 1.2, true)),
+    P(x, y, [[17, 11], [7, 26]], c, 1.3, { endArrowhead: "arrow" }), P(x, y, [[19, 11], [19, 26]], c, 1.3, { endArrowhead: "arrow" }), P(x, y, [[21, 11], [31, 26]], c, 1.1, { strokeStyle: "dashed", endArrowhead: "arrow" }),
+    T2(x + 26, y + 13, "2/3", c, 7, 3)],
+  wal: (x, y, c) => [R(x + 1, y + 2, 24, 34, c, WHITE, 1.3, false), ...[8, 14, 20, 26].map((v, k) => P(x, y, [[4, v], [k === 3 ? 14 : 22, v]], c, 1)), R(x + 3, y + 29, 20, 5, c, "#ffd8a8", 1, false),
+    P(x, y, [[25, 31], [30, 31]], c, 1.3, { endArrowhead: "arrow" }), PC(x, y, [[30, 26], [38, 26], [38, 36], [30, 36]], c, "#d0ebff", 1.2), P(x, y, [[29, 6], [37, 6]], c, 1.6, { endArrowhead: "arrow" }), T2(x + 28, y + 9, "seq", c, 6, 3)],
+  hashring: (x, y, c) => [E(x + 3, y + 3, 32, 32, c, WHITE, 1.5),
+    ...[[35, 19], [27, 32.9], [11, 32.9], [3, 19], [11, 5.1], [27, 5.1]].map(([px, py], k) => E(x + px - 3.5, y + py - 3.5, 7, 7, c, ["#d0ebff", "#d3f9d8", "#ffd8a8"][k % 3], 1.2)),
+    E(x + 16.5, y + 16.5, 5, 5, c, "#fff3bf", 1.1), P(x, y, [[21, 17], [25, 9.5]], c, 1.2, { endArrowhead: "arrow" })],
+  presign: (x, y, c) => [R(x + 1, y + 3, 22, 12, c, "#fff3bf", 1.3, true), T2(x + 3.5, y + 5, "URL", c, 7, 3), E(x + 26, y + 2, 12, 12, c, WHITE, 1.2), P(x, y, [[32, 4.5], [32, 8], [35, 9.5]], c, 1.1),
+    R(x + 2, y + 20, 10, 16, c, WHITE, 1.3, true), P(x, y, [[13, 27], [19, 27]], c, 1.4, { endArrowhead: "arrow" }),
+    PC(x, y, [[20, 21], [38, 21], [35, 37], [23, 37]], c, "#d0ebff", 1.4), P(x, y, [[20, 21], [29, 24.5], [38, 21]], c, 1)],
+});
+
 // 21 Nov: coding-agent blocks (Git Worktree, Code Search Index, AGENTS.md Rules File, Preview Environment).
 Object.assign(ICONS, {
   worktree: (x, y, c) => [E(x + 3, y + 3, 7, 7, c, "#ffd8a8", 1.2), P(x, y, [[6.5, 10], [6.5, 34]], c, 1.6), P(x, y, [[6.5, 16], [14, 16], [20, 10]], c, 1.4, { roundness: { type: 2 } }), P(x, y, [[6.5, 24], [14, 24], [20, 30]], c, 1.4, { roundness: { type: 2 } }),

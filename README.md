@@ -326,6 +326,7 @@ Details and how to add items: [generator/README.md](generator/README.md).
 - [x] Agent infrastructure: Agent Runtime Platform design + practice, MicroVM Sandbox, Trace Store + Replay, Spend Cap / Cost Meter, MCP Gateway, Agent infrastructure starter pack (v1.10)
 - [x] Observability and security: OTel Collector, SLO / Error Budget, Audit Log, Policy Engine; Observability, Security, Search and Video starter packs; size any core block in the estimator (v1.11)
 - [x] Coding agents: Git Worktree, Code Search Index, Merge Queue, Preview Environment; Coding agents starter pack; Video Streaming and Web Crawler starting points in the estimator (v1.12)
+- [x] Storage internals: Consistent Hash Ring, Quorum Replication, Write-Ahead Log, Presigned Upload URL; Storage internals starter pack; Background agents practice scenario; File Storage and RAG starting points in the estimator (v1.13)
 - [ ] Listed on libraries.excalidraw.com ([#2967](https://github.com/excalidraw/excalidraw-libraries/pull/2967))
 - [ ] Cloud-provider variants (AWS / GCP / Azure names on the same cards)
 - [ ] More AI designs: eval pipeline, fine-tuning platform, agent marketplace

@@ -1,0 +1,261 @@
+{
+ "family": "data",
+ "reviewed": "Nov 2026",
+ "what": "A write-ahead log records every change before it touches the data files. Only the log has to be flushed to disk at commit, and after a crash the database replays the log to redo anything the data files missed.",
+ "like": "Like a cashier writing each sale in a notebook before restocking the shelves: if the lights go out, the notebook says exactly what still needs doing.",
+ "why": [
+  "Commits must survive a crash",
+  "Flushing one sequential log is far cheaper than flushing every changed page",
+  "The same log feeds replicas, backups and change data capture"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "t",
+    "t": "Transaction|UPDATE ...",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "user"
+   },
+   {
+    "id": "w",
+    "t": "WAL|append record",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "wal"
+   },
+   {
+    "id": "f",
+    "t": "fsync|then commit OK",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "check"
+   },
+   {
+    "id": "d",
+    "t": "Data pages|written later",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbprimary"
+   },
+   {
+    "id": "cp",
+    "t": "Checkpoint|pages flushed",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "clock"
+   },
+   {
+    "id": "rec",
+    "t": "Crash recovery|redo from log",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "doc"
+   }
+  ],
+  "edges": [
+   [
+    "t",
+    "w",
+    "log first"
+   ],
+   [
+    "w",
+    "f",
+    "flush log"
+   ],
+   [
+    "f",
+    "d",
+    "apply in memory"
+   ],
+   [
+    "d",
+    "cp",
+    "flush pages"
+   ],
+   [
+    "cp",
+    "rec",
+    "redo starts here"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Log first",
+    "d": "The change is written as a WAL record before any data file changes.",
+    "hl": [
+     "t",
+     "w"
+    ]
+   },
+   {
+    "t": "Flush and commit",
+    "d": "Only the sequential log is flushed; one fsync can commit many small transactions.",
+    "hl": [
+     "w",
+     "f"
+    ]
+   },
+   {
+    "t": "Pages later",
+    "d": "Changed pages stay in memory and are written in the background.",
+    "hl": [
+     "d"
+    ]
+   },
+   {
+    "t": "Checkpoint",
+    "d": "A checkpoint flushes pages and marks where recovery must start.",
+    "hl": [
+     "cp"
+    ]
+   },
+   {
+    "t": "Recover",
+    "d": "After a crash, replay the log from the last checkpoint (roll-forward, REDO).",
+    "hl": [
+     "rec"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "16 MB",
+   "l": "normal size of each PostgreSQL WAL segment file",
+   "s": "https://www.postgresql.org/docs/current/wal-internals.html"
+  },
+  {
+   "v": "5 min",
+   "l": "PostgreSQL default checkpoint_timeout",
+   "s": "https://www.postgresql.org/docs/current/runtime-config-wal.html"
+  },
+  {
+   "v": "1 GB",
+   "l": "PostgreSQL default max_wal_size before a checkpoint is forced",
+   "s": "https://www.postgresql.org/docs/current/runtime-config-wal.html"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Sync commit or async commit",
+   "d": "Waiting for the flush never loses a commit; async commit is faster but can lose the last moments on a crash."
+  },
+  {
+   "t": "Checkpoint spacing",
+   "d": "Frequent checkpoints mean faster recovery but more page writes."
+  },
+  {
+   "t": "Ship the log",
+   "d": "Streaming WAL to replicas or an archive gives standbys and point-in-time recovery."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "msg-cdc-change-data-capture-debezium-outbox",
+   "why": "Reads the log to publish changes as events"
+  },
+  {
+   "slug": "data-read-replica-follower-slave-reader-replication",
+   "why": "Replicas replay the shipped log"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "fsync turned off",
+   "d": "Disabling flushes for speed.",
+   "see": "Corruption or lost commits after power loss",
+   "fix": "Keep fsync on; use async commit if you must trade"
+  },
+  {
+   "t": "Log disk fills up",
+   "d": "Archiving or a stuck replica holds old segments.",
+   "see": "Database stops accepting writes",
+   "fix": "Monitor WAL size and replication slots"
+  },
+  {
+   "t": "Checkpoint spikes",
+   "d": "Checkpoints too close together.",
+   "see": "Write latency jumps and lots of extra I/O",
+   "fix": "Raise max_wal_size and spread checkpoint writes"
+  }
+ ],
+ "say": [
+  "The database logs each change before touching data files, so a commit only needs one sequential flush.",
+  "After a crash it replays the log from the last checkpoint, which is how committed data survives.",
+  "The same log ships to replicas and feeds point-in-time recovery and change data capture."
+ ],
+ "followups": [
+  {
+   "q": "Why is the WAL faster than writing data pages at commit?",
+   "a": "It's one sequential append, and one flush can cover many transactions, instead of random writes to every changed page."
+  },
+  {
+   "q": "How does WAL help replication?",
+   "a": "Standbys receive the same log records and replay them, so they end up in the same state."
+  }
+ ],
+ "today": "WAL is the backbone of PostgreSQL, SQLite (WAL mode) and most databases, and log-shipping is how managed databases do replicas and point-in-time restore.",
+ "check": [
+  {
+   "q": "What must be on disk before a commit is confirmed?",
+   "a": "The WAL records for it",
+   "d": [
+    "Every changed data page",
+    "A full backup",
+    "The index files"
+   ],
+   "why": "Data pages can be redone from the log after a crash."
+  },
+  {
+   "q": "Where does crash recovery start replaying?",
+   "a": "From the redo point of the last checkpoint",
+   "d": [
+    "From the first transaction ever",
+    "From the newest page",
+    "Nowhere, it restores a backup"
+   ],
+   "why": "Changes before the checkpoint are already in the data files."
+  }
+ ],
+ "sources": [
+  {
+   "t": "PostgreSQL - Write-Ahead Logging",
+   "u": "https://www.postgresql.org/docs/current/wal-intro.html"
+  },
+  {
+   "t": "PostgreSQL - WAL configuration",
+   "u": "https://www.postgresql.org/docs/current/wal-configuration.html"
+  },
+  {
+   "t": "PostgreSQL - WAL internals",
+   "u": "https://www.postgresql.org/docs/current/wal-internals.html"
+  },
+  {
+   "t": "PostgreSQL - WAL settings",
+   "u": "https://www.postgresql.org/docs/current/runtime-config-wal.html"
+  }
+ ]
+}

@@ -1850,7 +1850,7 @@
    ],
    [
     "Background agents",
-    "Agents run in cloud sandboxes and open pull requests on their own."
+    "Agents run in cloud sandboxes, one worktree per task, and open pull requests that land through a merge queue."
    ]
   ],
   "extra": {
@@ -1915,6 +1915,98 @@
     ],
     "wrap": [
      "Ship in batches behind feature flags."
+    ]
+   },
+   {
+    "id": "background",
+    "name": "Background agents",
+    "blurb": "Many agents work in the cloud at once, each on its own branch.",
+    "lens": "Parallel isolation, search at scale and a green main.",
+    "reqN": [
+     "Many tasks in parallel without stepping on each other",
+     "Every change reviewed in a live preview",
+     "Main stays green while agent PRs pile up"
+    ],
+    "est": [
+     "Dozens of agent PRs a day per team",
+     "Each task needs its own checkout, tests and preview"
+    ],
+    "add": {
+     "nodes": [
+      [
+       "wt",
+       "Git Worktree",
+       "worktree",
+       "agent",
+       "ag"
+      ],
+      [
+       "idx",
+       "Code Search Index",
+       "codeidx",
+       "agent",
+       "fs"
+      ],
+      [
+       "pv",
+       "Preview Environment",
+       "previewenv",
+       "ops",
+       "git"
+      ],
+      [
+       "mq",
+       "Merge Queue",
+       "mergeq",
+       "ops",
+       "git"
+      ]
+     ],
+     "edges": [
+      [
+       "ag",
+       "wt",
+       "own branch"
+      ],
+      [
+       "fs",
+       "idx",
+       "search"
+      ],
+      [
+       "git",
+       "pv",
+       "deploy PR"
+      ],
+      [
+       "git",
+       "mq",
+       "approved"
+      ]
+     ]
+    },
+    "blocks": {
+     "wt": "Each task gets its own working tree and branch, so parallel agents never share files.",
+     "idx": "An index answers symbol and text searches across a big repo in milliseconds.",
+     "pv": "Every pull request gets a short-lived environment a reviewer can click through.",
+     "mq": "Approved PRs are tested together with the latest main before they merge."
+    },
+    "dives": [
+     [
+      "Ten agents edit the same repo at once. How do they not collide?",
+      "One git worktree and branch per task: separate files, shared history. Each opens its own pull request."
+     ],
+     [
+      "How does a reviewer trust an agent PR quickly?",
+      "Tests in CI plus a preview environment per PR, so they can try the change, not just read the diff."
+     ],
+     [
+      "Two agent PRs pass alone but break main together. Now what?",
+      "A merge queue tests each PR on top of main plus the PRs ahead of it, and drops one that fails."
+     ]
+    ],
+    "wrap": [
+     "Bottleneck moves from writing code to review and merge. Track merged agent PRs and time to merge."
     ]
    }
   ]

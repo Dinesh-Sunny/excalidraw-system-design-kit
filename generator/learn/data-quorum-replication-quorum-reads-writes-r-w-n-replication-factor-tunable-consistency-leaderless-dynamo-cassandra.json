@@ -1,0 +1,246 @@
+{
+ "family": "data",
+ "reviewed": "Nov 2026",
+ "what": "Quorum replication keeps N copies of each key and asks only some of them to answer: W replicas must confirm a write and R must answer a read. When R + W > N, every read overlaps at least one replica that saw the latest write.",
+ "like": "Like asking three friends where you parked: if two of them saw it and you ask two, at least one of the people you ask knows the answer.",
+ "why": [
+  "No single leader to wait on or fail over",
+  "Each request picks its own trade between speed and freshness",
+  "One slow or dead replica doesn't block the request"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "c",
+    "t": "Client|read or write",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "user"
+   },
+   {
+    "id": "co",
+    "t": "Coordinator|any node",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "server"
+   },
+   {
+    "id": "r1",
+    "t": "Replica 1|acked",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbreplica"
+   },
+   {
+    "id": "r2",
+    "t": "Replica 2|acked",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbreplica"
+   },
+   {
+    "id": "r3",
+    "t": "Replica 3|slow or down",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbreplica"
+   },
+   {
+    "id": "ok",
+    "t": "Reply|after a quorum",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "check"
+   }
+  ],
+  "edges": [
+   [
+    "c",
+    "co",
+    "request"
+   ],
+   [
+    "co",
+    "r1",
+    "send"
+   ],
+   [
+    "co",
+    "r2",
+    "send"
+   ],
+   [
+    "co",
+    "r3",
+    "send"
+   ],
+   [
+    "co",
+    "ok",
+    "2 of 3 answered"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Send to every replica",
+    "d": "Writes go to all N replicas; the consistency level sets how many answers to wait for.",
+    "hl": [
+     "co",
+     "r1",
+     "r2",
+     "r3"
+    ]
+   },
+   {
+    "t": "Wait for a quorum",
+    "d": "With N = 3, QUORUM waits for 2 answers and replies.",
+    "hl": [
+     "r1",
+     "r2",
+     "ok"
+    ]
+   },
+   {
+    "t": "Slow replica catches up",
+    "d": "The third replica gets the write later through hints or repair.",
+    "hl": [
+     "r3"
+    ]
+   },
+   {
+    "t": "Overlap on reads",
+    "d": "A QUORUM read also asks 2, so it always reaches at least one replica with the latest write.",
+    "hl": [
+     "c",
+     "ok"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "R + W > N",
+   "l": "Dynamo's rule: read and write sets overlap, so acknowledged writes are visible to later reads",
+   "s": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  },
+  {
+   "v": "n/2 + 1",
+   "l": "replicas a QUORUM request waits for (2 of 3 when RF = 3)",
+   "s": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  },
+  {
+   "v": "LOCAL_QUORUM",
+   "l": "a majority in the local datacenter only, to avoid cross-region waits",
+   "s": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "QUORUM or ONE",
+   "d": "QUORUM reads see the latest acknowledged write; ONE is faster but may return older data."
+  },
+  {
+   "t": "LOCAL_QUORUM or EACH_QUORUM",
+   "d": "Local keeps latency low; each-datacenter quorum is safer but waits on every region."
+  },
+  {
+   "t": "Leaderless or leader-based",
+   "d": "Leaderless quorums avoid failover pauses; a single leader makes ordering and transactions simpler."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "data-read-replica-follower-slave-reader-replication",
+   "why": "Leader-follower copies for read scaling"
+  },
+  {
+   "slug": "data-consistent-hash-ring-consistent-hashing-token-ring-virtual-nodes-vnodes-partitioning-rebalancing-dynamo-cassandra",
+   "why": "Decides which replicas hold a key"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "R + W <= N",
+   "d": "Writes at ONE, reads at ONE.",
+   "see": "Reads miss fresh writes",
+   "fix": "Pick levels that overlap, like QUORUM + QUORUM"
+  },
+  {
+   "t": "Cross-region quorum",
+   "d": "A global QUORUM in a multi-region cluster.",
+   "see": "Every request waits on a far region",
+   "fix": "LOCAL_QUORUM per region"
+  },
+  {
+   "t": "Concurrent writes to one key",
+   "d": "Two clients write the same key at once.",
+   "see": "Last write wins silently drops one",
+   "fix": "Lightweight transactions or a design with one writer per key"
+  }
+ ],
+ "say": [
+  "I keep N replicas and choose R and W per request; with R + W > N reads overlap the latest acknowledged write.",
+  "QUORUM with RF 3 waits for 2 replicas, so one slow or dead node doesn't block us.",
+  "Across regions I use LOCAL_QUORUM so requests never wait on another continent."
+ ],
+ "followups": [
+  {
+   "q": "Does QUORUM give you transactions?",
+   "a": "No. It gives overlap for single reads and writes; conflicting writes still need compare-and-set or a single writer."
+  },
+  {
+   "q": "What happens to the replica that missed the write?",
+   "a": "It catches up later through hints, read repair or anti-entropy repair."
+  }
+ ],
+ "today": "Leaderless quorums run Cassandra and ScyllaDB, and the R + W > N idea is a classic way to explain consistency choices in interviews.",
+ "check": [
+  {
+   "q": "RF = 3. Which pair guarantees a read sees the last acknowledged write?",
+   "a": "Write QUORUM, read QUORUM",
+   "d": [
+    "Write ONE, read ONE",
+    "Write ANY, read ONE",
+    "Write ONE, read TWO with RF 5"
+   ],
+   "why": "2 + 2 > 3, so the sets overlap."
+  },
+  {
+   "q": "Where does a write go under consistency level ONE?",
+   "a": "To all replicas, but the coordinator waits for one answer",
+   "d": [
+    "Only to one replica",
+    "Only to the leader",
+    "To a queue"
+   ],
+   "why": "The level only sets how many responses to wait for."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Apache Cassandra - Dynamo architecture (tunable consistency)",
+   "u": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html"
+  }
+ ]
+}

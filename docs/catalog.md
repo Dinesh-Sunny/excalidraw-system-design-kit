@@ -9,7 +9,7 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 | 02 | [`sd:client/`](#02-client) | Clients, devices & AI clients | 28 |
 | 03 | [`sd:edge/`](#03-edge) | Edge & networking | 8 |
 | 04 | [`sd:svc/`](#04-svc) | Services & compute | 29 |
-| 05 | [`sd:data/`](#05-data) | Databases & storage | 20 |
+| 05 | [`sd:data/`](#05-data) | Databases & storage | 24 |
 | 06 | [`sd:cache/`](#06-cache) | Caches | 6 |
 | 07 | [`sd:msg/`](#07-msg) | Messaging & streaming | 9 |
 | 08 | [`sd:ai/`](#08-ai) | AI models & inference | 19 |
@@ -185,6 +185,10 @@ Every item, by section. Search the library for the prefix (for example `sd:data/
 - **OLAP DB (ClickHouse)** - clickhouse druid pinot realtime analytics columnar
 - **Vector DB** - pgvector pinecone weaviate qdrant embeddings ann
 - **File / Doc Store** - files documents metadata
+- **Consistent Hash Ring** - consistent hashing token ring virtual nodes vnodes partitioning rebalancing dynamo cassandra
+- **Quorum Replication** - quorum reads writes r w n replication factor tunable consistency leaderless dynamo cassandra
+- **Write-Ahead Log (WAL)** - wal redo log durability crash recovery fsync checkpoint commit log replication
+- **Presigned Upload URL** - presigned url signed url direct upload s3 r2 multipart large files valet key
 
 <a id="06-cache"></a>
 ## 06 `sd:cache/` Caches

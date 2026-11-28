@@ -91,6 +91,10 @@ export const SECTIONS = [
     ["OLAP DB\n(ClickHouse)", "olap", "clickhouse druid pinot realtime analytics columnar"],
     ["Vector DB", "vector", "pgvector pinecone weaviate qdrant embeddings ann"],
     ["File / Doc Store", "files", "files documents metadata"],
+    ["Consistent Hash Ring", "hashring", "consistent hashing token ring virtual nodes vnodes partitioning rebalancing dynamo cassandra"],
+    ["Quorum Replication", "quorum", "quorum reads writes r w n replication factor tunable consistency leaderless dynamo cassandra"],
+    ["Write-Ahead Log\n(WAL)", "wal", "wal redo log durability crash recovery fsync checkpoint commit log replication"],
+    ["Presigned Upload URL", "presign", "presigned url signed url direct upload s3 r2 multipart large files valet key"],
   ]},
   { cat: "cache", no: "06", label: "Caches", theme: "cache", items: [
     ["Cache", "cache", "in-memory read through cache aside"],

@@ -1,0 +1,256 @@
+{
+ "family": "data",
+ "reviewed": "Nov 2026",
+ "what": "A presigned URL is a short-lived link, signed by your server, that lets a client upload or download one object straight to object storage. Big files skip your servers, and no storage keys ever reach the client.",
+ "like": "Like a valet ticket: the attendant gives you a ticket for one car and one evening, not the keys to the whole garage.",
+ "why": [
+  "Large uploads would tie up app servers and bandwidth",
+  "Clients must never hold storage credentials",
+  "Storage scales uploads far better than your API"
+ ],
+ "inside": {
+  "w": 720,
+  "h": 430,
+  "nodes": [
+   {
+    "id": "c",
+    "t": "Client|app or browser",
+    "x": 0,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "client",
+    "i": "mobile"
+   },
+   {
+    "id": "api",
+    "t": "API|checks the user",
+    "x": 280,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "server"
+   },
+   {
+    "id": "s",
+    "t": "Sign URL|one object, short expiry",
+    "x": 560,
+    "y": 0,
+    "w": 160,
+    "h": 84,
+    "c": "svc",
+    "i": "lock"
+   },
+   {
+    "id": "b",
+    "t": "Object storage|PUT straight in",
+    "x": 560,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "bucket"
+   },
+   {
+    "id": "e",
+    "t": "Upload event|notify the app",
+    "x": 280,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "msg",
+    "i": "bell"
+   },
+   {
+    "id": "db",
+    "t": "Metadata DB|file is ready",
+    "x": 0,
+    "y": 170,
+    "w": 160,
+    "h": 84,
+    "c": "data",
+    "i": "dbprimary"
+   }
+  ],
+  "edges": [
+   [
+    "c",
+    "api",
+    "ask to upload"
+   ],
+   [
+    "api",
+    "s",
+    "sign"
+   ],
+   [
+    "s",
+    "c",
+    "presigned URL"
+   ],
+   [
+    "c",
+    "b",
+    "PUT file"
+   ],
+   [
+    "b",
+    "e",
+    "object created"
+   ],
+   [
+    "e",
+    "db",
+    "mark ready"
+   ]
+  ],
+  "steps": [
+   {
+    "t": "Ask",
+    "d": "The client asks your API to upload; the API checks who they are and what they may upload.",
+    "hl": [
+     "c",
+     "api"
+    ]
+   },
+   {
+    "t": "Sign",
+    "d": "The API signs a URL for one object key, one method and a short expiry.",
+    "hl": [
+     "s"
+    ]
+   },
+   {
+    "t": "Upload direct",
+    "d": "The client PUTs the file straight to storage; large files go in parts.",
+    "hl": [
+     "c",
+     "b"
+    ]
+   },
+   {
+    "t": "Confirm",
+    "d": "A storage event (or a client callback) tells the app the object is there; record it in metadata.",
+    "hl": [
+     "e",
+     "db"
+    ]
+   }
+  ]
+ },
+ "numbers": [
+  {
+   "v": "1 s to 7 days",
+   "l": "expiry range for an R2 presigned URL (604,800 seconds max)",
+   "s": "https://developers.cloudflare.com/r2/api/s3/presigned-urls/"
+  },
+  {
+   "v": "10,000",
+   "l": "maximum parts in one multipart upload on R2",
+   "s": "https://developers.cloudflare.com/r2/platform/limits/"
+  },
+  {
+   "v": "5 GiB",
+   "l": "about the most one request (or one part) can upload on R2",
+   "s": "https://developers.cloudflare.com/r2/platform/limits/"
+  }
+ ],
+ "tool": "",
+ "choices": [
+  {
+   "t": "Expiry",
+   "d": "Minutes for uploads in progress; longer only when there's a real need, since anyone with the link can use it."
+  },
+  {
+   "t": "Single PUT or multipart",
+   "d": "Multipart for big files: parallel parts and resume after a dropped connection."
+  },
+  {
+   "t": "Confirm by event or callback",
+   "d": "Storage events are reliable; a client callback is simpler but can be skipped."
+  }
+ ],
+ "instead": [
+  {
+   "slug": "data-object-storage-s3-s3-blob-gcs-files-images-video",
+   "why": "Where the bytes land"
+  },
+  {
+   "slug": "svc-media-service-upload-transcode-image-video",
+   "why": "Processes the file after it lands"
+  }
+ ],
+ "breaks": [
+  {
+   "t": "Leaked link",
+   "d": "A long-lived URL ends up in logs or chats.",
+   "see": "Anyone can upload or read that object",
+   "fix": "Short expiry, one key per URL, private bucket"
+  },
+  {
+   "t": "No size or type limits",
+   "d": "The URL accepts anything.",
+   "see": "Huge or unexpected files land in the bucket",
+   "fix": "Sign content length and type; scan after upload"
+  },
+  {
+   "t": "Orphan uploads",
+   "d": "Clients start multipart uploads and vanish.",
+   "see": "Storage bills for parts nobody finished",
+   "fix": "Lifecycle rule to abort incomplete uploads"
+  }
+ ],
+ "say": [
+  "The API checks the user, then signs a short-lived URL for one object key; the client uploads straight to object storage.",
+  "Big files use multipart uploads so parts go in parallel and can resume.",
+  "A storage event marks the file ready in our metadata, and lifecycle rules clean up abandoned uploads."
+ ],
+ "followups": [
+  {
+   "q": "Why not stream the upload through the API?",
+   "a": "It burns API bandwidth and memory for no benefit; storage is built to take the bytes directly."
+  },
+  {
+   "q": "How do you stop someone uploading a 50 GB file?",
+   "a": "Sign the content length or use a POST policy with a size range, and check the object after it lands."
+  }
+ ],
+ "today": "Direct-to-storage uploads with presigned URLs are the standard pattern on S3, R2 and GCS for photos, video and file sync apps.",
+ "check": [
+  {
+   "q": "What does the client hold during a presigned upload?",
+   "a": "A signed URL for one object that expires",
+   "d": [
+    "The storage access key",
+    "An admin token",
+    "Nothing; uploads are public"
+   ],
+   "why": "The signature grants one operation on one object for a short time."
+  },
+  {
+   "q": "Why use multipart for a 2 GB video?",
+   "a": "Parallel parts and resume after a dropped connection",
+   "d": [
+    "It makes the file smaller",
+    "It skips authentication",
+    "It is the only way to set expiry"
+   ],
+   "why": "Each part can retry on its own."
+  }
+ ],
+ "sources": [
+  {
+   "t": "Cloudflare R2 - Presigned URLs",
+   "u": "https://developers.cloudflare.com/r2/api/s3/presigned-urls/"
+  },
+  {
+   "t": "Cloudflare R2 - Limits",
+   "u": "https://developers.cloudflare.com/r2/platform/limits/"
+  },
+  {
+   "t": "Amazon S3 - Uploading objects with presigned URLs",
+   "u": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+  }
+ ]
+}

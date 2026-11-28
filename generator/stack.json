@@ -3466,6 +3466,54 @@
     "Netlify deploy previews",
     "https://docs.netlify.com/deploy/deploy-types/deploy-previews/"
    ]
+  ],
+  "data-consistent-hash-ring": [
+   [
+    "Apache Cassandra",
+    "https://cassandra.apache.org/"
+   ],
+   [
+    "ScyllaDB",
+    "https://www.scylladb.com/"
+   ],
+   [
+    "Amazon DynamoDB",
+    "https://aws.amazon.com/dynamodb/"
+   ]
+  ],
+  "data-quorum-replication": [
+   [
+    "Apache Cassandra",
+    "https://cassandra.apache.org/"
+   ],
+   [
+    "ScyllaDB",
+    "https://www.scylladb.com/"
+   ]
+  ],
+  "data-write-ahead-log": [
+   [
+    "PostgreSQL WAL",
+    "https://www.postgresql.org/docs/current/wal-intro.html"
+   ],
+   [
+    "SQLite WAL mode",
+    "https://www.sqlite.org/wal.html"
+   ]
+  ],
+  "data-presigned-upload-url": [
+   [
+    "Amazon S3 presigned URLs",
+    "https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html"
+   ],
+   [
+    "Cloudflare R2 presigned URLs",
+    "https://developers.cloudflare.com/r2/api/s3/presigned-urls/"
+   ],
+   [
+    "Google Cloud Storage signed URLs",
+    "https://cloud.google.com/storage/docs/access-control/signed-urls"
+   ]
   ]
  },
  "designs": {
